@@ -25,9 +25,9 @@ require("deps.lazy").setup {
   require "feat.debugging",
 
   require "lang.lua",
+  require "lang.markdown",
   require "lang.vim",
   require "lang.query",
-  require "lang.markdown",
   require "lang.yaml",
   require "lang.shell",
 
