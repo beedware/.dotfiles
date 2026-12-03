@@ -3,21 +3,32 @@ set -eu
 
 # tags: #dev
 
-sudo xbps-install -Sy curl git libatomic tar volta
+set --
+for package in curl libatomic tar unzip volta; do
+    if [ "$(xbps-query -p state "$package" 2>/dev/null)" != installed ]; then
+        set -- "$@" "$package"
+    fi
+done
+if [ "$#" -gt 0 ]; then
+    sudo xbps-install -Sy "$@"
+fi
 
 volta install node
 node_bin="$(volta which node)"
 export PATH="$(dirname "$node_bin"):$PATH"
 npm_bin="$(volta which npm)"
 
-"$npm_bin" install --global --prefix "$HOME/.local" \
+"$npm_bin" install --global --prefix "$HOME/.local" --ignore-scripts --no-update-notifier \
     @biomejs/biome \
     @tailwindcss/language-server \
-    svelte-language-server \
     typescript \
     typescript-language-server \
     typescript-svelte-plugin \
     vscode-langservers-extracted
+
+# The server uses the workspace's Svelte version to select its Prettier plugin.
+"$npm_bin" install --global --prefix "$HOME/.local" --ignore-scripts --no-update-notifier \
+    --legacy-peer-deps svelte-language-server
 
 adapters="$HOME/.local/share/debug-adapters"
 mkdir -p "$adapters"
@@ -36,13 +47,11 @@ if [ ! -f "$adapters/js/js-debug/src/dapDebugServer.js" ]; then
 fi
 
 if [ ! -f "$adapters/firefox/dist/adapter.bundle.js" ]; then
-    git clone --depth 1 --branch 2.15.0 \
-        https://github.com/firefox-devtools/vscode-firefox-debug.git "$stage/firefox"
-    (
-        cd "$stage/firefox"
-        "$npm_bin" ci --include=dev --ignore-scripts
-        "$npm_bin" run build
-    )
-    test -f "$stage/firefox/dist/adapter.bundle.js"
-    mv -T "$stage/firefox" "$adapters/firefox"
+    curl -fsSL -o "$stage/firefox.vsix" \
+        https://open-vsx.org/api/firefox-devtools/vscode-firefox-debug/2.15.0/file/firefox-devtools.vscode-firefox-debug-2.15.0.vsix
+    printf '%s  %s\n' f72f7443331fa091bb2a7323828c4de5c70b54cf09de9348c37be164e4c4220f "$stage/firefox.vsix" |
+        sha256sum --check
+    unzip -q "$stage/firefox.vsix" 'extension/dist/*' -d "$stage/firefox"
+    test -f "$stage/firefox/extension/dist/adapter.bundle.js"
+    mv -T "$stage/firefox/extension" "$adapters/firefox"
 fi
