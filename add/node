@@ -26,7 +26,6 @@ npm_bin="$(volta which npm)"
     typescript-svelte-plugin \
     vscode-langservers-extracted
 
-# The server uses the workspace's Svelte version to select its Prettier plugin.
 "$npm_bin" install --global --prefix "$HOME/.local" --ignore-scripts --no-update-notifier \
     --legacy-peer-deps svelte-language-server
 
