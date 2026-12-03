@@ -3,7 +3,7 @@ set -eu
 
 # tags: #dev
 
-sudo xbps-install -Sy curl git tar volta
+sudo xbps-install -Sy curl git libatomic tar volta
 
 volta install node
 node_bin="$(volta which node)"
