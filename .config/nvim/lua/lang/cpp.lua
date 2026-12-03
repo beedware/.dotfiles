@@ -1,12 +1,6 @@
 local quality = require("tools").quality
 
 require("tools").lsp.enable { "clangd" }
-require("tools").mason.add {
-  "clangd",
-  "codelldb",
-  "cpplint",
-  "clang-format",
-}
 
 require("tools").treesitter.add { "c", "cpp" }
 
@@ -25,7 +19,7 @@ require("tools").debugging.configure(function(dap)
     type = "server",
     port = "${port}",
     executable = {
-      command = vim.fs.joinpath(vim.fn.stdpath "data", "mason", "bin", "codelldb"),
+      command = "codelldb",
       args = { "--port", "${port}" },
     },
   }

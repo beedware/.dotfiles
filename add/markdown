@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+# tags: #dev
+
+command -v volta >/dev/null 2>&1 || { echo "Volta is not installed. Run add/node first." >&2; exit 1; }
+node_bin="$(volta which node 2>/dev/null)" && npm_bin="$(volta which npm 2>/dev/null)" ||
+    { echo "Node or npm is not configured in Volta. Run add/node first." >&2; exit 1; }
+export PATH="$(dirname "$node_bin"):$PATH"
+
+"$npm_bin" install --global --prefix "$HOME/.local" @fsouza/prettierd

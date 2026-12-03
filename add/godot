@@ -3,7 +3,11 @@ set -eu
 
 # tags: #pkg
 
+command -v uv >/dev/null 2>&1 || { echo "uv is not installed. Run add/python first." >&2; exit 1; }
+
 sudo xbps-install -Sy godot godot-export-templates
+
+uv tool install gdtoolkit
 
 mkdir -p "$HOME/.local/share/godot"
 ln -sfn /usr/lib/godot/export_templates "$HOME/.local/share/godot/export_templates"

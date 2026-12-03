@@ -4,3 +4,5 @@ set -eu
 # tags: #dev
 
 sudo xbps-install -Sy swi-prolog
+
+swipl pack install -y lsp_server

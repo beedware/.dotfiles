@@ -8,16 +8,6 @@ require("tools").lsp.enable {
   "jsonls",
 }
 
-require("tools").mason.add {
-  "biome",
-  "typescript-language-server",
-  "tailwindcss-language-server",
-  "svelte-language-server",
-  "js-debug-adapter",
-  "firefox-debug-adapter",
-  "json-lsp",
-}
-
 require("tools").treesitter.add {
   "css",
   "htmldjango",
@@ -52,13 +42,14 @@ quality.linters {
 }
 
 require("tools").debugging.configure(function(dap)
+  local adapters = vim.fn.expand "~/.local/share/debug-adapters"
   dap.adapters["pwa-node"] = {
     type = "server",
     host = "localhost",
     port = "${port}",
     executable = {
-      command = vim.fs.joinpath(vim.fn.stdpath "data", "mason", "bin", "js-debug-adapter"),
-      args = { "${port}" },
+      command = "node",
+      args = { vim.fs.joinpath(adapters, "js", "js-debug", "src", "dapDebugServer.js"), "${port}" },
     },
   }
 
@@ -66,7 +57,7 @@ require("tools").debugging.configure(function(dap)
     type = "executable",
     command = "node",
     args = {
-      vim.fs.joinpath(vim.fn.stdpath "data", "mason", "packages", "firefox-debug-adapter", "dist", "adapter.bundle.js"),
+      vim.fs.joinpath(adapters, "firefox", "dist", "adapter.bundle.js"),
     },
   }
 

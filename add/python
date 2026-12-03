@@ -3,4 +3,7 @@ set -eu
 
 # tags: #dev
 
-sudo xbps-install -Sy python3-pip python3-pipx curl uv python3-tkinter python3-devel
+sudo xbps-install -Sy python3-pip python3-pipx curl uv python3-tkinter python3-devel ruff ty
+
+uv tool install djlint
+uv tool install debugpy

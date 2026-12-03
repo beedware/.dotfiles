@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+# tags: #dev
+
+sudo xbps-install -Sy curl lua54 lua-language-server unzip
+
+arch="$(xbps-uhelper arch)"
+case "$arch" in
+    x86_64 | x86_64-musl)
+        stylua_arch=x86_64
+        stylua_sha=48ee7db28346f96f4bd545e190ab080a88a7b5a664e97649cf5d5c60426f402d
+        ;;
+    aarch64 | aarch64-musl)
+        stylua_arch=aarch64
+        stylua_sha=278495597e3827417f3af7b9ad38011ad4a5ec725503553160ab69b7301059bb
+        ;;
+    *)
+        echo "No StyLua build configured for $arch" >&2
+        exit 1
+        ;;
+esac
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+curl -fL -o "$stage/stylua.zip" \
+    "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-linux-$stylua_arch-musl.zip"
+printf '%s  %s\n' "$stylua_sha" "$stage/stylua.zip" | sha256sum --check
+unzip -q "$stage/stylua.zip" -d "$stage"
+install -Dm755 "$stage/stylua" "$HOME/.local/bin/stylua"

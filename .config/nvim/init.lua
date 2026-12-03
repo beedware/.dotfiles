@@ -18,7 +18,6 @@ require("deps.lazy").setup {
   require "feat.completion",
   require "feat.documentation",
   require "feat.navigation",
-  require "feat.mason",
   require "feat.lsp",
   require "feat.quality",
   require "feat.treesitter",

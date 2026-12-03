@@ -1,6 +1,5 @@
 local M = {
   lsp = { servers = {} },
-  mason = { packages = {} },
   treesitter = { parsers = {} },
   quality = { formatters_by_ft = { ["_"] = { "trim_whitespace" } }, linters_by_ft = {} },
   debugging = { configurations = {} },
@@ -8,10 +7,6 @@ local M = {
 
 function M.lsp.enable(items)
   vim.list_extend(M.lsp.servers, items)
-end
-
-function M.mason.add(items)
-  vim.list_extend(M.mason.packages, items)
 end
 
 function M.treesitter.add(items)

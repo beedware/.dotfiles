@@ -9,6 +9,7 @@ sudo xbps-install -Sy \
     gcc \
     glibc-devel \
     gmp-devel \
+    hlint \
     libffi-devel \
     make \
     ncurses-devel \
@@ -17,6 +18,7 @@ sudo xbps-install -Sy \
     perl \
     pkg-config \
     tar \
+    unzip \
     xz \
     zlib-devel
 
@@ -38,6 +40,9 @@ FAST_TAGS_VERSION="2.0.3"
 FAST_TAGS_CHECKSUM="074314eac4cf0854a09041aa34a960bcbe8c5918d802d6678c5620400f78e672"
 HASKELL_DEBUGGER_VERSION="0.14.0.0"
 HASKELL_DEBUGGER_CHECKSUM="435e1cfa12e346dde41904b1dd3bdb5ee79b01dfe54b0b35191acca93358fb59"
+FOURMOLU_VERSION="0.21.0.0"
+FOURMOLU_ARCHIVE="fourmolu-${FOURMOLU_VERSION}-linux-x86_64.zip"
+FOURMOLU_CHECKSUM="aadf6931653df7b96f52014cf8eb4285a3e8778cd0b531499fc3ee013e1e00c7"
 
 INSTALL_DIR="$HOME/.ghcup/bin"
 TARGET_BIN="$INSTALL_DIR/ghcup"
@@ -108,6 +113,12 @@ install_tool alex "$ALEX_VERSION" "$ALEX_CHECKSUM"
 install_tool hoogle "$HOOGLE_VERSION" "$HOOGLE_CHECKSUM"
 install_tool fast-tags "$FAST_TAGS_VERSION" "$FAST_TAGS_CHECKSUM"
 install_tool haskell-debugger "$HASKELL_DEBUGGER_VERSION" "$HASKELL_DEBUGGER_CHECKSUM" --enable-executable-dynamic
+
+curl -fL -o "$FOURMOLU_ARCHIVE" \
+    "https://github.com/fourmolu/fourmolu/releases/download/v${FOURMOLU_VERSION}/${FOURMOLU_ARCHIVE}"
+printf '%s  %s\n' "$FOURMOLU_CHECKSUM" "$FOURMOLU_ARCHIVE" | sha256sum --check
+unzip -q "$FOURMOLU_ARCHIVE"
+install -m755 "${FOURMOLU_ARCHIVE%.zip}/fourmolu" "$CABAL_BIN_DIR/fourmolu"
 
 remove_link alex
 remove_link fast-tags

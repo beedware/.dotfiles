@@ -1,12 +1,6 @@
 local quality = require("tools").quality
 
 require("tools").lsp.enable { "ty" }
-require("tools").mason.add {
-  "ty",
-  "debugpy",
-  "ruff",
-  "djlint",
-}
 
 require("tools").treesitter.add { "python" }
 
@@ -22,9 +16,7 @@ quality.linters {
 }
 
 require("tools").debugging.configure(function()
-  require("dap-python").setup(
-    vim.fs.joinpath(vim.fn.stdpath "data", "mason", "packages", "debugpy", "venv", "bin", "python")
-  )
+  require("dap-python").setup "debugpy-adapter"
 end)
 
 return {

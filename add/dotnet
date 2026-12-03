@@ -9,9 +9,11 @@ CHECKSUM="51c8b999af9e8dd9998c9edc5944e19a90788862068acd38694e098889054ce8c23d4f
 URL="https://builds.dotnet.microsoft.com/dotnet/Sdk/${VERSION}/${ARCHIVE}"
 INSTALL_DIR="${DOTNET_INSTALL_DIR:-$HOME/.dotnet}"
 
-sudo xbps-install -Sy curl
+sudo xbps-install -Sy curl tar unzip
 
-TMP_DIR="$(mktemp -d)"
+tools="$HOME/.local/share/dotnet-tools"
+mkdir -p "$tools"
+TMP_DIR="$(mktemp -d "$tools/.install.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 cd "$TMP_DIR"
@@ -23,5 +25,30 @@ mkdir -p "$INSTALL_DIR"
 tar -xzf "$ARCHIVE" -C "$INSTALL_DIR"
 mkdir -p "$HOME/.local/bin"
 ln -sfn "$INSTALL_DIR/dotnet" "$HOME/.local/bin/dotnet"
+
+export DOTNET_ROOT="$INSTALL_DIR"
+"$INSTALL_DIR/dotnet" tool update csharpier --tool-path "$INSTALL_DIR/tools" --version 1.2.6
+ln -sfn "$INSTALL_DIR/tools/csharpier" "$HOME/.local/bin/csharpier"
+
+if [ ! -x "$tools/roslyn/roslyn-language-server" ]; then
+    curl -fL -o roslyn.zip \
+        https://github.com/Crashdummyy/roslynLanguageServer/releases/download/5.15.0-1.26577.1/microsoft.codeanalysis.languageserver.linux-x64.zip
+    printf '%s  %s\n' 1ea454c2bd879aa9dbf337ea9498442a7c02211d57eae11cd42e9ac844a84bbc roslyn.zip | sha256sum --check
+    unzip -q roslyn.zip -d roslyn
+    chmod +x roslyn/roslyn-language-server
+    mv -T roslyn "$tools/roslyn"
+fi
+ln -sfn "$tools/roslyn/roslyn-language-server" "$HOME/.local/bin/roslyn-language-server"
+
+if [ ! -x "$tools/netcoredbg/netcoredbg" ]; then
+    curl -fL -o netcoredbg.tar.gz \
+        https://github.com/Samsung/netcoredbg/releases/download/3.2.0-1092/netcoredbg-linux-amd64.tar.gz
+    printf '%s  %s\n' 080eb3b2d2152465f599d3b33d1ee6e747794e11cc0a3773ec689f5e5f2c5afa netcoredbg.tar.gz |
+        sha256sum --check
+    tar -xzf netcoredbg.tar.gz
+    test -x netcoredbg/netcoredbg
+    mv -T netcoredbg "$tools/netcoredbg"
+fi
+ln -sfn "$tools/netcoredbg/netcoredbg" "$HOME/.local/bin/netcoredbg"
 
 echo "dotnet installed: $INSTALL_DIR/dotnet"

@@ -22,11 +22,6 @@ vim.api.nvim_create_user_command("Setup", function()
     print "[Setup] Installing Treesitter parsers"
     vim.cmd "TSInstallAll!"
 
-    print "[Setup] Installing Mason packages"
-    local packages = require("tools").mason.packages
-    if #packages > 0 then
-      vim.cmd.MasonInstall(packages)
-    end
     print "[Setup] Setup complete"
   end, debug.traceback)
 
@@ -38,7 +33,7 @@ vim.api.nvim_create_user_command("Setup", function()
       error(err)
     end
   end
-end, { desc = "Install locked plugins, Treesitter parsers, and Mason packages" })
+end, { desc = "Install locked plugins and Treesitter parsers" })
 
 local function rg_find(query, no_ignore, complete)
   local pattern = vim.pesc(query:gsub("\\", "/")) .. (complete and ".*" or "")

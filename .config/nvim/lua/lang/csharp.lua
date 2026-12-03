@@ -1,9 +1,3 @@
-require("tools").mason.add {
-  "roslyn-language-server",
-  "netcoredbg",
-  "csharpier",
-}
-
 require("tools").treesitter.add { "c_sharp" }
 
 require("tools").quality.formatters {
@@ -13,7 +7,7 @@ require("tools").quality.formatters {
 require("tools").debugging.configure(function(dap)
   dap.adapters.coreclr = {
     type = "executable",
-    command = vim.fs.joinpath(vim.fn.stdpath "data", "mason", "bin", "netcoredbg"),
+    command = "netcoredbg",
     args = { "--interpreter=vscode" },
   }
 
@@ -29,4 +23,13 @@ require("tools").debugging.configure(function(dap)
   }
 end)
 
-return { "seblyng/roslyn.nvim", ft = "cs" }
+return {
+  "seblyng/roslyn.nvim",
+  ft = "cs",
+  config = function()
+    local cmd = vim.deepcopy(vim.lsp.config.roslyn.cmd)
+    cmd[1] = vim.fn.expand "~/.local/bin/roslyn-language-server"
+    vim.lsp.config("roslyn", { cmd = cmd })
+    require("roslyn").setup()
+  end,
+}

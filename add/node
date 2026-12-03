@@ -3,6 +3,46 @@ set -eu
 
 # tags: #dev
 
-sudo xbps-install -Sy volta
+sudo xbps-install -Sy curl git tar volta
 
 volta install node
+node_bin="$(volta which node)"
+export PATH="$(dirname "$node_bin"):$PATH"
+npm_bin="$(volta which npm)"
+
+"$npm_bin" install --global --prefix "$HOME/.local" \
+    @biomejs/biome \
+    @tailwindcss/language-server \
+    svelte-language-server \
+    typescript \
+    typescript-language-server \
+    typescript-svelte-plugin \
+    vscode-langservers-extracted
+
+adapters="$HOME/.local/share/debug-adapters"
+mkdir -p "$adapters"
+stage="$(mktemp -d "$adapters/.node.XXXXXX")"
+trap 'rm -rf "$stage"' EXIT
+
+if [ ! -f "$adapters/js/js-debug/src/dapDebugServer.js" ]; then
+    curl -fL -o "$stage/js-debug.tar.gz" \
+        https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.1/js-debug-dap-v1.140.1.tar.gz
+    printf '%s  %s\n' c72fab31bcbfdce6ad1f42adfd28eff8d4681dd3b03b5e2e6f9e72e6f9927faf "$stage/js-debug.tar.gz" |
+        sha256sum --check
+    mkdir "$stage/js"
+    tar -xzf "$stage/js-debug.tar.gz" -C "$stage/js"
+    test -f "$stage/js/js-debug/src/dapDebugServer.js"
+    mv -T "$stage/js" "$adapters/js"
+fi
+
+if [ ! -f "$adapters/firefox/dist/adapter.bundle.js" ]; then
+    git clone --depth 1 --branch 2.15.0 \
+        https://github.com/firefox-devtools/vscode-firefox-debug.git "$stage/firefox"
+    (
+        cd "$stage/firefox"
+        "$npm_bin" ci --include=dev --ignore-scripts
+        "$npm_bin" run build
+    )
+    test -f "$stage/firefox/dist/adapter.bundle.js"
+    mv -T "$stage/firefox" "$adapters/firefox"
+fi

@@ -1,5 +1,3 @@
-require("tools").mason.add { "fourmolu", "hlint" }
-
 require("tools").quality.formatters {
   haskell = { "fourmolu" },
 }

@@ -32,6 +32,7 @@ mv "$BIN" "$CS"
 chmod +x "$CS"
 
 "$CS" install \
+    metals \
     scalafmt \
     scala-cli \
     --install-dir "$INSTALL_DIR"

@@ -1,8 +1,4 @@
 require("tools").lsp.enable { "lua_ls" }
-require("tools").mason.add {
-  "lua-language-server",
-  "stylua",
-}
 
 require("tools").treesitter.add { "lua" }
 

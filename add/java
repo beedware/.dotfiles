@@ -3,25 +3,53 @@ set -eu
 
 # tags: #dev
 
-add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+sudo xbps-install -Sy curl openjdk25 tar unzip
 
-sudo xbps-install -Sy openjdk25
+share="$HOME/.local/share"
+mkdir -p "$share"
+stage="$(mktemp -d "$share/.java.XXXXXX")"
+trap 'rm -rf "$stage"' EXIT
 
-printf 'Install SDKMAN? [y/N]: '
-read -r choice
+download() {
+    curl -fL -o "$2" "$1"
+    printf '%s  %s\n' "$3" "$2" | sha256sum --check
+}
+
+if [ ! -d "$share/java-tools" ]; then
+    tools="$stage/java-tools"
+    mkdir -p "$tools/jdtls"
+
+    download https://download.eclipse.org/jdtls/snapshots/jdt-language-server-1.63.0-202610191322.tar.gz \
+        "$stage/jdtls.tar.gz" b1f2abe0b3cccb462cf64fb4a5587c7d09df60cf8be7748b152cbd89d018bdc4
+    tar -xzf "$stage/jdtls.tar.gz" -C "$tools/jdtls"
+    download https://projectlombok.org/downloads/lombok-1.18.48.jar \
+        "$tools/jdtls/lombok.jar" 85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b
+    download https://open-vsx.org/api/vscjava/vscode-java-debug/0.59.0/file/vscjava.vscode-java-debug-0.59.0.vsix \
+        "$stage/java-debug.vsix" 87627e24dbb5b01137decc0265f043cb08adad22af3c195f1ba39898dafb1588
+    unzip -q "$stage/java-debug.vsix" 'extension/server/*.jar' -d "$tools/debug"
+    download https://open-vsx.org/api/vscjava/vscode-java-test/0.47.0/file/vscjava.vscode-java-test-0.47.0.vsix \
+        "$stage/java-test.vsix" 0fba1ecd2913f40185a8a91c0e5f342418b67dbe0516d813e0ae6b514c1fff99
+    unzip -q "$stage/java-test.vsix" 'extension/server/*.jar' -d "$tools/test"
+
+    mv -T "$tools" "$share/java-tools"
+fi
+
+if [ -t 0 ]; then
+    printf 'Install SDKMAN? [y/N]: '
+    read -r choice || choice=
+else
+    choice=
+fi
 
 case "$choice" in
     y|Y|yes|YES)
-        sudo xbps-install -Sy curl unzip zip
+        sudo xbps-install -Sy zip
 
         INSTALLER="sdkman-init.sh"
         CHECKSUM="b6f4fb257b420c7291c35549ae714af6d5af290bb8d57c219918f1f3d3d3e052"
         URL="https://get.sdkman.io"
 
-        TMP_DIR="$(mktemp -d)"
-        trap 'rm -rf "$TMP_DIR"' EXIT
-
-        cd "$TMP_DIR"
+        cd "$stage"
 
         curl -fL -o "$INSTALLER" "$URL"
         printf '%s  %s\n' "$CHECKSUM" "$INSTALLER" | sha256sum --check

@@ -19,12 +19,16 @@ if not root_dir then
 end
 
 local data_dir = vim.fn.stdpath "data"
-local mason_packages = vim.fs.joinpath(data_dir, "mason", "packages")
+local java_tools = vim.fn.expand "~/.local/share/java-tools"
+local server = vim.fs.joinpath(java_tools, "jdtls")
 local workspace_dir =
   vim.fs.joinpath(data_dir, "jdtls", ("%s-%s"):format(vim.fs.basename(root_dir), vim.fn.sha256(root_dir):sub(1, 8)))
 local javac = vim.fn.exepath "javac"
-local jdk_home = nil
-if javac ~= "" then
+local jdk_home = vim.env.JAVA_HOME
+if not jdk_home or vim.fn.executable(vim.fs.joinpath(jdk_home, "bin", "javac")) ~= 1 then
+  jdk_home = "/usr/lib/jvm/default-jdk"
+end
+if vim.fn.executable(vim.fs.joinpath(jdk_home, "bin", "javac")) ~= 1 and javac ~= "" then
   jdk_home = vim.fs.dirname(vim.fs.dirname((vim.uv or vim.loop).fs_realpath(javac) or javac))
 end
 local java_bin = jdk_home and vim.fs.joinpath(jdk_home, "bin", "java") or vim.fn.exepath "java"
@@ -39,19 +43,17 @@ local function extend_bundles(pattern, exclude)
   end
 end
 
-extend_bundles(
-  vim.fs.joinpath(mason_packages, "java-debug-adapter", "extension", "server", "com.microsoft.java.debug.plugin-*.jar")
-)
-extend_bundles(vim.fs.joinpath(mason_packages, "java-test", "extension", "server", "*.jar"), {
+extend_bundles(vim.fs.joinpath(java_tools, "debug", "extension", "server", "com.microsoft.java.debug.plugin-*.jar"))
+extend_bundles(vim.fs.joinpath(java_tools, "test", "extension", "server", "*.jar"), {
   ["com.microsoft.java.test.runner-jar-with-dependencies.jar"] = true,
   ["jacocoagent.jar"] = true,
 })
 
-local launcher = vim.fn.glob(vim.fs.joinpath(mason_packages, "jdtls", "plugins", "org.eclipse.equinox.launcher_*.jar"))
-local config_dir = vim.fs.joinpath(mason_packages, "jdtls", "config_linux")
+local launcher = vim.fn.glob(vim.fs.joinpath(server, "plugins", "org.eclipse.equinox.launcher_*.jar"))
+local config_dir = vim.fs.joinpath(server, "config_linux")
 
 if launcher == "" then
-  vim.notify("jdtls launcher not found. Install Mason package 'jdtls' first.", vim.log.levels.WARN)
+  vim.notify("jdtls launcher not found. Run ~/.dotfiles/add/java.", vim.log.levels.WARN)
   return
 end
 
@@ -92,7 +94,7 @@ jdtls.start_or_attach {
     "java.base/java.util=ALL-UNNAMED",
     "--add-opens",
     "java.base/java.lang=ALL-UNNAMED",
-    "-javaagent:" .. vim.fs.joinpath(mason_packages, "jdtls", "lombok.jar"),
+    "-javaagent:" .. vim.fs.joinpath(server, "lombok.jar"),
     "-jar",
     launcher,
     "-configuration",

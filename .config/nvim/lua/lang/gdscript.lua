@@ -1,7 +1,6 @@
 local quality = require("tools").quality
 
 require("tools").lsp.enable { "gdscript" }
-require("tools").mason.add { "gdtoolkit" }
 
 require("tools").treesitter.add { "gdscript" }
 

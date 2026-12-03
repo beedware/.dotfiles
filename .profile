@@ -27,7 +27,6 @@ prepend_path() {
   esac
 }
 
-prepend_path "$HOME/.local/share/nvim/mason/bin"
 prepend_path "$HOME/.local/share/cabal/bin"
 prepend_path "$HOME/.ghcup/bin"
 prepend_path "$HOME/.volta/bin"
