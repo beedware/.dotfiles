@@ -102,6 +102,7 @@
           ("d" "TODOs with Deadlines"
            todo ""
            ((org-agenda-overriding-header "Tasks with Deadlines")
+            (org-agenda-sorting-strategy '(priority-down deadline-up category-keep))
             (org-agenda-skip-function
              '(org-agenda-skip-entry-if 'notdeadline)))))))
 
