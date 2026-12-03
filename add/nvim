@@ -5,6 +5,8 @@ set -eu
 
 add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
+command -v cargo >/dev/null 2>&1 || { echo "cargo is not installed. Run add/rust first."; exit 1; }
+
 sudo xbps-install -Sy \
     curl \
     fd \
@@ -18,5 +20,3 @@ sudo xbps-install -Sy \
     unzip \
     xdg-utils \
     xz
-
-"$add_root/rust"
