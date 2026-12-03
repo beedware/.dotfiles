@@ -28,7 +28,6 @@
 (require 'feat/debugging)
 
 (require 'feat/org)
-(require 'feat/calendar)
 
 ;; Languages
 (require 'lang/markdown)
