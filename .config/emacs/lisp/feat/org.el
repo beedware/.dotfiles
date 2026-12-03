@@ -94,9 +94,9 @@
         org-agenda-inhibit-startup t
         org-agenda-skip-deadline-prewarning-if-scheduled t
         org-agenda-custom-commands
-        '(("u" "Unscheduled Tasks"
+        '(("u" "Unscheduled TODOs"
            todo ""
-           ((org-agenda-overriding-header "Unscheduled Tasks")
+           ((org-agenda-overriding-header "Unscheduled TODOs")
             (org-agenda-skip-function
              '(org-agenda-skip-entry-if 'scheduled 'deadline))))
           ("d" "TODOs with Deadlines"
