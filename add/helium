@@ -5,9 +5,9 @@ set -eu
 
 sudo xbps-install -Sy curl
 
-VERSION="0.18.1.1"
+VERSION="0.22.6.1"
 APPIMAGE="helium-${VERSION}-x86_64.AppImage"
-CHECKSUM="d1e1b993dfbfee06e9f90e8a29cd58e87a475197b04fc0487506227c338569cb"
+CHECKSUM="8a04c8148ff954dd3aa768b2eca15d9e2932b68bfcf1c57b40641e6d794170cf"
 INSTALL_DIR="/opt"
 BIN_LINK="/usr/local/bin/helium"
 URL="https://github.com/imputnet/helium-linux/releases/download/${VERSION}/${APPIMAGE}"

@@ -5,10 +5,10 @@ set -eu
 
 sudo xbps-install -Sy curl python3-gobject gtk4 libadwaita libmanette
 
-VERSION="2.4.2"
+VERSION="2.6.1"
 RELEASE="1"
 APPIMAGE="Faugus-${VERSION}-${RELEASE}-x86_64.AppImage"
-CHECKSUM="cff0ff05bf66dd934eab942eecf50b3a09a3d0be86186546132d687bc60c40b4"
+CHECKSUM="09f4a1a2e780187430e3863a8520dd4ab5fb90866496bbecaa5473d851c6cc2f"
 INSTALL_DIR="/opt"
 BIN_LINK="/usr/local/bin/faugus"
 URL="https://github.com/Faugus/faugus-launcher/releases/download/${VERSION}/${APPIMAGE}"

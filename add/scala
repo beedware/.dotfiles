@@ -12,9 +12,9 @@ sudo xbps-install -Sy \
 
 INSTALL_DIR="$HOME/.local/bin"
 CS="$INSTALL_DIR/cs"
-VERSION="2.1.26"
+VERSION="2.1.27"
 BIN="cs-x86_64-pc-linux-static"
-CHECKSUM="21021ff6689637bd0fce276c91171aabe67c70c72a3c805e6daddbc9ca58f6c4"
+CHECKSUM="52005a6a0783dee2fd324aea1cc7cc29e6239a700f2eea94f9dd685d072e3491"
 URL="https://github.com/coursier/coursier/releases/download/v${VERSION}/${BIN}.gz"
 
 TMP_DIR="$(mktemp -d)"

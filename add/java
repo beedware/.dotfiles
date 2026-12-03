@@ -6,6 +6,11 @@ set -eu
 sudo xbps-install -Sy curl openjdk25 tar unzip
 
 share="$HOME/.local/share"
+JDTLS_VERSION="1.64.0-202612022318"
+LOMBOK_VERSION="1.18.48"
+JAVA_DEBUG_VERSION="0.60.0"
+JAVA_TEST_VERSION="0.47.0"
+bundle="java-tools-$JDTLS_VERSION-$LOMBOK_VERSION-$JAVA_DEBUG_VERSION-$JAVA_TEST_VERSION"
 mkdir -p "$share"
 stage="$(mktemp -d "$share/.java.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
@@ -15,24 +20,35 @@ download() {
     printf '%s  %s\n' "$3" "$2" | sha256sum --check
 }
 
-if [ ! -d "$share/java-tools" ]; then
-    tools="$stage/java-tools"
-    mkdir -p "$tools/jdtls"
+(
+    flock 9
 
-    download https://download.eclipse.org/jdtls/snapshots/jdt-language-server-1.63.0-202610191322.tar.gz \
-        "$stage/jdtls.tar.gz" b1f2abe0b3cccb462cf64fb4a5587c7d09df60cf8be7748b152cbd89d018bdc4
-    tar -xzf "$stage/jdtls.tar.gz" -C "$tools/jdtls"
-    download https://projectlombok.org/downloads/lombok-1.18.48.jar \
-        "$tools/jdtls/lombok.jar" 85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b
-    download https://open-vsx.org/api/vscjava/vscode-java-debug/0.59.0/file/vscjava.vscode-java-debug-0.59.0.vsix \
-        "$stage/java-debug.vsix" 87627e24dbb5b01137decc0265f043cb08adad22af3c195f1ba39898dafb1588
-    unzip -q "$stage/java-debug.vsix" 'extension/server/*.jar' -d "$tools/debug"
-    download https://open-vsx.org/api/vscjava/vscode-java-test/0.47.0/file/vscjava.vscode-java-test-0.47.0.vsix \
-        "$stage/java-test.vsix" 0fba1ecd2913f40185a8a91c0e5f342418b67dbe0516d813e0ae6b514c1fff99
-    unzip -q "$stage/java-test.vsix" 'extension/server/*.jar' -d "$tools/test"
+    if [ ! -d "$share/$bundle" ]; then
+        tools="$stage/java-tools"
+        mkdir -p "$tools/jdtls"
 
-    mv -T "$tools" "$share/java-tools"
-fi
+        download "https://download.eclipse.org/jdtls/snapshots/jdt-language-server-$JDTLS_VERSION.tar.gz" \
+            "$stage/jdtls.tar.gz" b0320fd46b88189a76accfdb67524616395b6481a05c3cc4d7590e5fe312865b
+        tar -xzf "$stage/jdtls.tar.gz" -C "$tools/jdtls"
+        download "https://projectlombok.org/downloads/lombok-$LOMBOK_VERSION.jar" \
+            "$tools/jdtls/lombok.jar" 85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b
+        download "https://open-vsx.org/api/vscjava/vscode-java-debug/$JAVA_DEBUG_VERSION/file/vscjava.vscode-java-debug-$JAVA_DEBUG_VERSION.vsix" \
+            "$stage/java-debug.vsix" f09ebe358a7b08b3c17b21b8d8207b0649acad120eb6f1604dc4f15379f59d66
+        unzip -q "$stage/java-debug.vsix" 'extension/server/*.jar' -d "$tools/debug"
+        download "https://open-vsx.org/api/vscjava/vscode-java-test/$JAVA_TEST_VERSION/file/vscjava.vscode-java-test-$JAVA_TEST_VERSION.vsix" \
+            "$stage/java-test.vsix" 0fba1ecd2913f40185a8a91c0e5f342418b67dbe0516d813e0ae6b514c1fff99
+        unzip -q "$stage/java-test.vsix" 'extension/server/*.jar' -d "$tools/test"
+
+        mv -T "$tools" "$share/$bundle"
+    fi
+
+    ln -s "$bundle" "$stage/current"
+    if [ -d "$share/java-tools" ] && [ ! -L "$share/java-tools" ]; then
+        backup="$(mktemp -d "$share/java-tools-legacy.XXXXXX")"
+        mv -T "$share/java-tools" "$backup"
+    fi
+    mv -Tf "$stage/current" "$share/java-tools"
+) 9>"$share/.java-tools.lock"
 
 if [ -t 0 ]; then
     printf 'Install SDKMAN? [y/N]: '
@@ -46,7 +62,7 @@ case "$choice" in
         sudo xbps-install -Sy zip
 
         INSTALLER="sdkman-init.sh"
-        CHECKSUM="b6f4fb257b420c7291c35549ae714af6d5af290bb8d57c219918f1f3d3d3e052"
+        CHECKSUM="d2ad12c3702fa42967e48114f01ebd266f0c901a53fa8fd739c9b6a007cc91d0"
         URL="https://get.sdkman.io"
 
         cd "$stage"
@@ -54,7 +70,5 @@ case "$choice" in
         curl -fL -o "$INSTALLER" "$URL"
         printf '%s  %s\n' "$CHECKSUM" "$INSTALLER" | sha256sum --check
         bash "$INSTALLER"
-
-        . "$HOME/.sdkman/bin/sdkman-init.sh"
         ;;
 esac
