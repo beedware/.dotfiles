@@ -3,6 +3,6 @@ set -eu
 
 # tags: #dev
 
-sudo xbps-install -Sy rustup
+sudo xbps-install -Sy rustup base-devel
 
 rustup-init -y --no-modify-path
