@@ -104,17 +104,17 @@
         org-agenda-inhibit-startup t
         org-agenda-skip-deadline-prewarning-if-scheduled t
         org-agenda-custom-commands
-        '(("u" "Unscheduled TODOs"
-           todo ""
-           ((org-agenda-overriding-header "Unscheduled TODOs")
-            (org-agenda-skip-function
-             '(org-agenda-skip-entry-if 'scheduled 'deadline))))
-          ("d" "TODOs with Deadlines"
-           todo ""
-           ((org-agenda-overriding-header "Tasks with Deadlines")
-            (org-agenda-sorting-strategy '(priority-down deadline-up category-keep))
-            (org-agenda-skip-function
-             '(org-agenda-skip-entry-if 'notdeadline)))))))
+        '(("b" "Backlog"
+           ((todo ""
+                  ((org-agenda-overriding-header "Backlog")
+                   (org-agenda-skip-function
+                    '(org-agenda-skip-entry-if 'notdeadline 'scheduled))))
+            (todo ""
+                  ((org-agenda-overriding-header "")
+                   (org-agenda-skip-function
+                    '(org-agenda-skip-entry-if 'scheduled 'deadline)))))
+           ((org-agenda-block-separator nil)
+            (org-agenda-sorting-strategy '(priority-down deadline-up category-keep)))))))
 
 (provide 'feat/org)
 ;;; org.el ends here
