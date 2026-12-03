@@ -7,6 +7,15 @@
   "Return FILE inside `conf/journal-directory'."
   (expand-file-name file conf/journal-directory))
 
+(defun conf/org-agenda-skip-hijri-outside-day-view ()
+  "Hide Hijri entries unless the agenda is showing a single day."
+  (when (and (equal buffer-file-name (conf/journal-file "hijri.org"))
+             (not (and (buffer-live-p org-agenda-buffer)
+                       (eq (buffer-local-value 'org-agenda-current-span
+                                               org-agenda-buffer)
+                           'day))))
+    (point-max)))
+
 (use-package org
   :ensure nil
   :bind (("C-c a" . org-agenda)
@@ -83,7 +92,8 @@
         org-reverse-note-order t
         org-outline-path-complete-in-steps nil
         org-agenda-window-setup 'current-window
-        org-agenda-span 3
+        org-agenda-span 'day
+        org-agenda-skip-function-global #'conf/org-agenda-skip-hijri-outside-day-view
         org-agenda-use-time-grid nil
         org-agenda-scheduled-leaders '("" "")
         org-agenda-deadline-leaders '("" "" "")
