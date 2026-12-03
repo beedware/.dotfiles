@@ -18,6 +18,7 @@ inode/directory=thunar.desktop
 application/vnd.powdertoy.save=powdertoy-uk.co.powdertoy.tpt.desktop
 x-scheme-handler/ptsave=powdertoy-uk.co.powdertoy.tpt.desktop
 application/octet-stream=libresprite.desktop
+application/x-xz-compressed-tar=xarchiver.desktop
 
 [Added Associations]
 text/html=firefox.desktop;
@@ -37,3 +38,4 @@ audio/mpeg=mpv.desktop;
 image/gif=mpv.desktop;nsxiv.desktop;
 application/octet-stream=libresprite.desktop;
 application/xml=firefox.desktop;
+application/x-xz-compressed-tar=xarchiver.desktop;
