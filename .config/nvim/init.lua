@@ -15,7 +15,6 @@ require("deps.lazy").setup {
   require "feat.git",
   require "feat.filebrowser",
   require "feat.completion",
-  require "feat.documentation",
   require "feat.navigation",
   require "feat.lsp",
   require "feat.quality",
