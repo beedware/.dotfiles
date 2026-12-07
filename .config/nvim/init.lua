@@ -12,7 +12,6 @@ vim.cmd.packadd "nvim.difftool"
 
 require("deps.lazy").setup {
   require "feat.theme",
-  require "feat.mini",
   require "feat.git",
   require "feat.filebrowser",
   require "feat.completion",
