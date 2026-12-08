@@ -1,5 +1,3 @@
-local has_rg = vim.fn.executable "rg" == 1
-
 vim.api.nvim_create_user_command("Setup", function()
   local headless = #vim.api.nvim_list_uis() == 0
   local ok, err = xpcall(function()
@@ -35,7 +33,7 @@ vim.api.nvim_create_user_command("Setup", function()
   end
 end, { desc = "Install locked plugins and Treesitter parsers" })
 
-if has_rg then
+if vim.fn.executable "rg" == 1 then
   vim.o.grepprg = "rg --vimgrep --smart-case --hidden --glob '!.git'"
   vim.o.grepformat = "%f:%l:%c:%m"
   vim.o.findfunc = "v:lua.RgFindFiles"
