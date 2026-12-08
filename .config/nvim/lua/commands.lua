@@ -22,7 +22,7 @@ vim.api.nvim_create_user_command("Setup", function()
     print "[Setup] Installing Treesitter parsers"
     vim.cmd "TSInstallAll!"
 
-    print "[Setup] Setup complete"
+    print "[Setup] Setup complete\n"
   end, debug.traceback)
 
   if not ok then
