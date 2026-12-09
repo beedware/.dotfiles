@@ -10,35 +10,26 @@ require("vim._core.ui2").enable {}
 vim.cmd.packadd "nvim.undotree"
 vim.cmd.packadd "nvim.difftool"
 
-require("deps.lazy").setup {
-  require "feat.theme",
-  require "feat.git",
-  require "feat.filebrowser",
-  require "feat.completion",
-  require "feat.navigation",
-  require "feat.lsp",
-  require "feat.quality",
-  require "feat.treesitter",
-  require "feat.debugging",
+vim.pack.add({
+  "https://github.com/L3MON4D3/LuaSnip.git",
+  "https://github.com/miikanissi/modus-themes.nvim.git",
+  "https://github.com/nvim-mini/mini.nvim.git",
+  "https://github.com/neovim/nvim-lspconfig.git",
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter.git", version = "main" },
+  "https://github.com/rafamadriz/friendly-snippets.git",
+}, { confirm = false })
 
-  require "lang.lua",
-  require "lang.markdown",
-  require "lang.yaml",
-  require "lang.shell",
-
-  require "lang.python",
-  require "lang.cpp",
-  require "lang.haskell",
-  require "lang.prolog",
-  require "lang.typst",
-
-  require "lang.tex",
-  require "lang.gdscript",
-  require "lang.scala",
-  -- require "lang.web",
-  -- require "lang.nusmv",
-  -- require "lang.flutter",
-  -- require "lang.csharp",
-  -- require "lang.java",
-  -- require "lang.groovy",
+local pick = require "mini.pick"
+pick.setup {
+  source = { show = pick.default_show },
+  window = {
+    prompt_caret = "█",
+    config = function()
+      return { width = vim.o.columns }
+    end,
+  },
 }
+require "feat.theme"
+require "feat.lsp"
+require "feat.snippets"
+require "feat.treesitter"
