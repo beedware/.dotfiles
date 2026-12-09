@@ -15,6 +15,5 @@
   (load custom-file t))
 
 (require 'feat/theme)
-(require 'feat/completion)
 (require 'feat/snippets)
 (require 'feat/org)
