@@ -11,7 +11,7 @@ ls.add_snippets("all", {
 })
 
 ls.add_snippets("all", {
-  s("checkhealth_luasnips", {
+  s("checkhealth", {
     t "Yes, luasnips works!",
   }),
 })

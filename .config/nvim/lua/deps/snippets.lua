@@ -12,12 +12,10 @@ return {
     }
     local watch = { autocmd = true, libuv = true }
     require("luasnip.loaders.from_vscode").lazy_load { fs_event_providers = watch }
-    for loader, directory in pairs { vscode = "vscode", snipmate = "snipmate", lua = "luasnips" } do
-      require("luasnip.loaders.from_" .. loader).lazy_load {
-        paths = { vim.fs.joinpath(vim.fn.stdpath "config", directory) },
-        fs_event_providers = watch,
-      }
-    end
+    require("luasnip.loaders.from_lua").lazy_load {
+      paths = { vim.fs.joinpath(vim.fn.stdpath "config", "luasnips") },
+      fs_event_providers = watch,
+    }
     vim.api.nvim_create_autocmd("InsertLeave", {
       group = vim.api.nvim_create_augroup("LuasnipCleanup", { clear = true }),
       callback = function()
