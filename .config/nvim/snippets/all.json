@@ -1,0 +1,6 @@
+{
+  "helloworld": {
+    "prefix": "helloworld",
+    "body": "Hello, world!\\\\n$0"
+  }
+}

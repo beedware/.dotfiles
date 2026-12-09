@@ -12,10 +12,9 @@ vim.cmd.packadd "nvim.difftool"
 
 require("deps.lazy").setup {
   require "feat.theme",
+  require "deps.mini",
   require "feat.git",
-  require "feat.filebrowser",
-  require "feat.completion",
-  require "feat.navigation",
+  require "feat.quickfix",
   require "feat.lsp",
   require "feat.quality",
   require "feat.treesitter",
