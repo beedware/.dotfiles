@@ -38,9 +38,6 @@
          ("C-;" . embark-dwim)
          ("C-h B" . embark-bindings)))
 
-;; Snippet completion must be available before Cape combines the CAPFs.
-(require 'feat/snippets)
-
 (use-package corfu
   :commands corfu-mode
   :init
@@ -64,19 +61,9 @@
                    (require 'cape)
                    (setq-local completion-at-point-functions
                                (append completion-at-point-functions
-                                       (list (cape-capf-super #'conf/yasnippet-capf
-                                                              #'cape-file
-                                                              #'cape-dabbrev
-                                                              #'cape-keyword)))))))))
-  (add-hook 'eglot-managed-mode-hook
-            (lambda ()
-              ;; The general Cape CAPF already includes snippets.
-              (setq-local completion-at-point-functions
-                          (mapcar (lambda (capf)
-                                    (if (eq capf 'eglot-completion-at-point)
-                                        (cape-capf-super #'conf/yasnippet-capf capf)
-                                      capf))
-                                  completion-at-point-functions)))))
+                                        (list (cape-capf-super #'cape-file
+                                                               #'cape-dabbrev
+                                                               #'cape-keyword))))))))))
 
 (provide 'feat/completion)
 ;;; completion.el ends here
