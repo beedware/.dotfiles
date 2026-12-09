@@ -60,12 +60,6 @@
 (global-display-line-numbers-mode 1)
 (global-hl-line-mode 1)
 
-(use-package dired
-  :ensure nil
-  :config
-  (setq dired-listing-switches "-alh --group-directories-first")
-  (setenv "LC_COLLATE" "C"))
-
 (use-package project
   :ensure nil
   :config
