@@ -44,22 +44,24 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 vim.lsp.enable {
-  "biome",
   "clangd",
-  "dartls",
   "gdscript",
   "hls",
-  "jdtls",
-  "jsonls",
   "lua_ls",
   "metals",
   "prolog_ls",
-  "roslyn_ls",
   "ruff",
-  "svelte",
-  "tailwindcss",
   "texlab",
   "tinymist",
-  "ts_ls",
   "ty",
+
+  -- "biome",
+  -- "jsonls",
+  -- "svelte",
+  -- "tailwindcss",
+  -- "ts_ls",
+
+  -- "dartls",
+  -- "roslyn_ls",
+  -- "jdtls",
 }

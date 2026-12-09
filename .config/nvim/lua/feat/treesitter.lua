@@ -2,18 +2,9 @@ local parsers = {
   "bash",
   "bibtex",
   "c",
-  "c_sharp",
   "cpp",
-  "css",
-  "dart",
   "gdscript",
-  "groovy",
   "haskell",
-  "html",
-  "htmldjango",
-  "java",
-  "javascript",
-  "json",
   "latex",
   "lua",
   "markdown",
@@ -21,12 +12,25 @@ local parsers = {
   "prolog",
   "python",
   "scala",
-  "svelte",
-  "tsx",
-  "typescript",
   "typst",
   "yaml",
+
+  -- "css",
+  -- "html",
+  -- "htmldjango",
+  -- "javascript",
+  -- "json",
+  -- "svelte",
+  -- "tsx",
+  -- "typescript",
+
+  -- "dart",
+  -- "c_sharp",
+  -- "java",
+  -- "groovy",
 }
+
+local bundled = { query = true, vim = true, vimdoc = true }
 
 vim.api.nvim_create_autocmd("User", {
   group = vim.api.nvim_create_augroup("PrologTreesitterParser", { clear = true }),
@@ -59,8 +63,8 @@ vim.api.nvim_create_autocmd("FileType", {
       end)
       return
     end
-    local lang = vim.treesitter.language.get_lang(args.match)
-    if not lang then
+    local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
+    if not lang or not (bundled[lang] or vim.tbl_contains(parsers, lang)) then
       return
     end
     local ok, highlights = pcall(vim.treesitter.query.get, lang, "highlights")
