@@ -1,13 +1,7 @@
-vim.keymap.set("n", "-", "<cmd>Explore<cr>", { desc = "Explore files with netrw" })
-vim.keymap.set("n", "<leader>ff", "<cmd>Pick files<cr>", { desc = "Find a file" })
-vim.keymap.set("n", "<leader>fw", "<cmd>Pick grep_live<cr>", { desc = "Search files live" })
-
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("BuiltinLspMappings", { clear = true }),
   callback = function(args)
-    vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = args.buf, desc = "Go to definition" })
     vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buffer = args.buf, desc = "Go to declaration" })
-    vim.keymap.set({ "n", "x" }, "<leader>cf", vim.lsp.buf.format, { buffer = args.buf, desc = "Format code" })
   end,
 })
 
