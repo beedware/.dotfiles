@@ -45,6 +45,22 @@ local function label(note)
   return note.title .. (note.tags ~= "" and "  " .. note.tags or "")
 end
 
+local function entries_for(found)
+  local entries, by_entry, by_note = {}, {}, {}
+  for _, note in ipairs(found) do
+    local entry = label(note)
+    local suffix = 2
+    while by_entry[entry] do
+      entry = note.title .. " (" .. suffix .. ")" .. (note.tags ~= "" and "  " .. note.tags or "")
+      suffix = suffix + 1
+    end
+    table.insert(entries, entry)
+    by_entry[entry] = note
+    by_note[note] = entry
+  end
+  return entries, by_entry, by_note
+end
+
 local function notify_empty(message)
   vim.notify(message or "No matching Typst notes found", vim.log.levels.INFO)
 end
@@ -69,22 +85,42 @@ local function pick_notes(found, prompt, list_title, make_item)
   end
   make_item = make_item or item_for
 
-  require("mini.pick").start {
-    source = {
-      name = prompt,
-      items = vim.tbl_map(function(note)
-        return { text = label(note), path = note.path, note = note }
-      end, found),
-      choose_marked = function(selected)
-        local items = vim.tbl_map(function(item)
-          return make_item(item.note)
-        end, selected)
-        vim.schedule(function()
-          quickfix(list_title, items)
-        end)
+  local ok, fzf = pcall(require, "fzf-lua")
+  if not ok then
+    local items = {}
+    for _, note in ipairs(found) do
+      table.insert(items, make_item(note))
+    end
+    quickfix(list_title, items)
+    return
+  end
+
+  local entries, by_entry = entries_for(found)
+  fzf.fzf_exec(entries, {
+    prompt = prompt,
+    fzf_opts = { ["--multi"] = true },
+    actions = {
+      ["default"] = function(selected)
+        local note = by_entry[selected[1]]
+        if note then
+          vim.cmd.edit(fn.fnameescape(note.path))
+        end
       end,
+      ["ctrl-q"] = {
+        prefix = "select-all",
+        fn = function(selected)
+          local items = {}
+          for _, entry in ipairs(selected) do
+            local note = by_entry[entry]
+            if note then
+              table.insert(items, make_item(note))
+            end
+          end
+          quickfix(list_title, items)
+        end,
+      },
     },
-  }
+  })
 end
 
 local function backlinks(id)
@@ -111,7 +147,7 @@ local function backlinks(id)
       end
     end
   end
-  pick_notes(found, "Backlinks", "Backlinks to " .. id, function(note)
+  pick_notes(found, "Backlink> ", "Backlinks to " .. id, function(note)
     return item_for(note, positions[note])
   end)
 end
@@ -124,7 +160,7 @@ function M.setup()
     end
     if enabled then
       vim.keymap.set("n", "<leader>zn", function()
-        pick_notes(notes(), "Slipbox notes", "Slipbox notes")
+        pick_notes(notes(), "Note> ", "Slipbox notes")
       end, { buffer = buf, desc = "Find slipbox notes by title" })
       vim.keymap.set("n", "<leader>zl", function()
         local targets, in_links = {}, false
@@ -147,7 +183,7 @@ function M.setup()
             table.insert(found, note)
           end
         end
-        pick_notes(found, "Slipbox links", "Slipbox links")
+        pick_notes(found, "Link> ", "Slipbox links")
       end, { buffer = buf, desc = "Find this note's links by title and tags" })
       vim.keymap.set("n", "<leader>zb", function()
         backlinks ""
@@ -177,7 +213,43 @@ function M.setup()
           end
         end
 
-        require("mini.pick").ui_select(found, { prompt = "Insert link", format_item = label }, insert)
+        local entries, by_entry, by_note = entries_for(found)
+        local ok, fzf = pcall(require, "fzf-lua")
+        if ok then
+          fzf.fzf_exec(entries, {
+            prompt = "Insert> ",
+            actions = {
+              ["default"] = function(selected)
+                insert(by_entry[selected[1]])
+              end,
+            },
+          })
+          return
+        end
+
+        vim.ui.input({ prompt = "Insert> " }, function(query)
+          if not query or query == "" then
+            return
+          end
+          local matches = {}
+          for _, note in ipairs(found) do
+            if note.title:lower():find(query:lower(), 1, true) then
+              table.insert(matches, note)
+            end
+          end
+          if #matches == 0 then
+            notify_empty()
+          elseif #matches == 1 then
+            insert(matches[1])
+          else
+            vim.ui.select(matches, {
+              prompt = "Insert> ",
+              format_item = function(note)
+                return by_note[note]
+              end,
+            }, insert)
+          end
+        end)
       end, { buffer = buf, desc = "Insert a slipbox link by title" })
     end
   end
