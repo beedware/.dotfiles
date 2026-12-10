@@ -11,8 +11,8 @@ fi
 
 case "$BATCH" in
     chat)
+        signal-desktop &
         set -- \
-            "https://app.element.io/" \
             "https://discord.com/app" \
             "https://web.whatsapp.com/"
         ;;
