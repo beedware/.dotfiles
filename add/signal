@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+
+# tags: #pkg
+
+sudo xbps-install -Sy curl gnupg fuse
+
+APPIMAGE="signal-desktop.AppImage"
+BASE_URL="https://updates.signal.org"
+SIGNER="4B16B7232DFAA439AD791002EF9F501F13EED94C"
+TARGET_BIN="/opt/$APPIMAGE"
+BIN_LINK="/usr/local/bin/signal-desktop"
+
+TMP_DIR="$(mktemp -d)"
+STAGING_FILE=""
+cleanup() {
+    if [ -n "$STAGING_FILE" ]; then
+        sudo rm -f "$STAGING_FILE"
+    fi
+    rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT
+
+cd "$TMP_DIR"
+mkdir -m 700 gnupg
+
+curl -fL -o "$APPIMAGE" "$BASE_URL/desktop/$APPIMAGE"
+curl -fL -o signal-appimage.asc "$BASE_URL/static/desktop/appimage.asc"
+curl -fL -o "$APPIMAGE.gpg" "$BASE_URL/desktop/$APPIMAGE.gpg"
+
+gpg --batch --homedir "$TMP_DIR/gnupg" --import signal-appimage.asc
+# The pinned fingerprint supplies trust for this verification.
+gpg --batch --homedir "$TMP_DIR/gnupg" --trust-model always --assert-signer "$SIGNER" \
+    --verify "$APPIMAGE.gpg" "$APPIMAGE"
+
+STAGING_FILE="$(sudo mktemp "/opt/.$APPIMAGE.XXXXXX")"
+sudo install -m 755 "$APPIMAGE" "$STAGING_FILE"
+sudo mv -fT "$STAGING_FILE" "$TARGET_BIN"
+STAGING_FILE=""
+sudo ln -sfnT "$TARGET_BIN" "$BIN_LINK"
+
+echo "Signal Desktop installed: $BIN_LINK -> $TARGET_BIN"
