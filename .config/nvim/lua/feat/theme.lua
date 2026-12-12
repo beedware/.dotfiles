@@ -56,6 +56,9 @@ return {
           {
             "branch",
             padding = { left = 1, right = 0 },
+            cond = function()
+              return not vim.startswith(vim.bo.filetype, "Neogit")
+            end,
             fmt = function(branch)
               local name = branch:gsub("%%%%", "%%")
               if vim.fn.strchars(name) <= 16 then
