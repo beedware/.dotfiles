@@ -8,12 +8,12 @@ sudo xbps-install -Sy curl
 VERSION="0.22.6.1"
 APPIMAGE="helium-${VERSION}-x86_64.AppImage"
 CHECKSUM="8a04c8148ff954dd3aa768b2eca15d9e2932b68bfcf1c57b40641e6d794170cf"
-INSTALL_DIR="/opt"
-BIN_LINK="/usr/local/bin/helium"
+INSTALL_DIR="$HOME/.local/bin"
+TARGET_BIN="$INSTALL_DIR/helium"
 URL="https://github.com/imputnet/helium-linux/releases/download/${VERSION}/${APPIMAGE}"
-TARGET_BIN="${INSTALL_DIR}/${APPIMAGE}"
 
-TMP_DIR="$(mktemp -d)"
+mkdir -p "$INSTALL_DIR"
+TMP_DIR="$(mktemp -d "$INSTALL_DIR/.helium.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 cd "$TMP_DIR"
@@ -21,10 +21,7 @@ cd "$TMP_DIR"
 curl -fL -o "$APPIMAGE" "$URL"
 printf '%s  %s\n' "$CHECKSUM" "$APPIMAGE" | sha256sum --check
 
-sudo rm -f "$TARGET_BIN"
-sudo mv "$APPIMAGE" "$TARGET_BIN"
-sudo chmod +x "$TARGET_BIN"
+chmod 755 "$APPIMAGE"
+mv -fT "$APPIMAGE" "$TARGET_BIN"
 
-sudo ln -sfn "$TARGET_BIN" "$BIN_LINK"
-
-echo "Helium installed: $BIN_LINK -> $TARGET_BIN"
+echo "Helium installed: $TARGET_BIN"

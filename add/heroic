@@ -8,12 +8,12 @@ sudo xbps-install -Sy curl
 VERSION="2.22.4"
 APPIMAGE="Heroic-${VERSION}-linux-x86_64.AppImage"
 CHECKSUM="1664fc3c8e746325f049273272a0eae5a7f653bd3eb4534c2e2a26ef90086e99"
-INSTALL_DIR="/opt"
-BIN_LINK="/usr/local/bin/heroic"
+INSTALL_DIR="$HOME/.local/bin"
+TARGET_BIN="$INSTALL_DIR/heroic"
 URL="https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v${VERSION}/${APPIMAGE}"
-TARGET_BIN="${INSTALL_DIR}/${APPIMAGE}"
 
-TMP_DIR="$(mktemp -d)"
+mkdir -p "$INSTALL_DIR"
+TMP_DIR="$(mktemp -d "$INSTALL_DIR/.heroic.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 cd "$TMP_DIR"
@@ -21,10 +21,7 @@ cd "$TMP_DIR"
 curl -fL -o "$APPIMAGE" "$URL"
 printf '%s  %s\n' "$CHECKSUM" "$APPIMAGE" | sha256sum --check
 
-sudo rm -f "$TARGET_BIN"
-sudo mv "$APPIMAGE" "$TARGET_BIN"
-sudo chmod +x "$TARGET_BIN"
+chmod 755 "$APPIMAGE"
+mv -fT "$APPIMAGE" "$TARGET_BIN"
 
-sudo ln -sfn "$TARGET_BIN" "$BIN_LINK"
-
-echo "Heroic installed: $BIN_LINK -> $TARGET_BIN"
+echo "Heroic installed: $TARGET_BIN"

@@ -9,12 +9,12 @@ VERSION="2.6.1"
 RELEASE="1"
 APPIMAGE="Faugus-${VERSION}-${RELEASE}-x86_64.AppImage"
 CHECKSUM="09f4a1a2e780187430e3863a8520dd4ab5fb90866496bbecaa5473d851c6cc2f"
-INSTALL_DIR="/opt"
-BIN_LINK="/usr/local/bin/faugus"
+INSTALL_DIR="$HOME/.local/bin"
+TARGET_BIN="$INSTALL_DIR/faugus"
 URL="https://github.com/Faugus/faugus-launcher/releases/download/${VERSION}/${APPIMAGE}"
-TARGET_BIN="${INSTALL_DIR}/${APPIMAGE}"
 
-TMP_DIR="$(mktemp -d)"
+mkdir -p "$INSTALL_DIR"
+TMP_DIR="$(mktemp -d "$INSTALL_DIR/.faugus.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 cd "$TMP_DIR"
@@ -22,10 +22,7 @@ cd "$TMP_DIR"
 curl -fL -o "$APPIMAGE" "$URL"
 printf '%s  %s\n' "$CHECKSUM" "$APPIMAGE" | sha256sum --check
 
-sudo rm -f "$TARGET_BIN"
-sudo mv "$APPIMAGE" "$TARGET_BIN"
-sudo chmod +x "$TARGET_BIN"
+chmod 755 "$APPIMAGE"
+mv -fT "$APPIMAGE" "$TARGET_BIN"
 
-sudo ln -sfn "$TARGET_BIN" "$BIN_LINK"
-
-echo "Faugus installed: $BIN_LINK -> $TARGET_BIN"
+echo "Faugus installed: $TARGET_BIN"

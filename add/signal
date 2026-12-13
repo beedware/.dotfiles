@@ -11,18 +11,12 @@ APPIMAGE="signal-desktop.AppImage"
 BASE_URL="https://updates.signal.org"
 RELEASE_URL="$BASE_URL/desktop/signal-desktop_${VERSION}_x86_64.AppImage"
 SIGNER="4B16B7232DFAA439AD791002EF9F501F13EED94C"
-TARGET_BIN="/opt/$APPIMAGE"
-BIN_LINK="/usr/local/bin/signal-desktop"
+INSTALL_DIR="$HOME/.local/bin"
+TARGET_BIN="$INSTALL_DIR/signal-desktop"
 
-TMP_DIR="$(mktemp -d)"
-STAGING_FILE=""
-cleanup() {
-    if [ -n "$STAGING_FILE" ]; then
-        sudo rm -f "$STAGING_FILE"
-    fi
-    rm -rf "$TMP_DIR"
-}
-trap cleanup EXIT
+mkdir -p "$INSTALL_DIR"
+TMP_DIR="$(mktemp -d "$INSTALL_DIR/.signal-desktop.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT
 
 cd "$TMP_DIR"
 mkdir -m 700 gnupg
@@ -37,10 +31,7 @@ gpg --batch --homedir "$TMP_DIR/gnupg" --import signal-appimage.asc
 gpg --batch --homedir "$TMP_DIR/gnupg" --trust-model always --assert-signer "$SIGNER" \
     --verify "$APPIMAGE.gpg" "$APPIMAGE"
 
-STAGING_FILE="$(sudo mktemp "/opt/.$APPIMAGE.XXXXXX")"
-sudo install -m 755 "$APPIMAGE" "$STAGING_FILE"
-sudo mv -fT "$STAGING_FILE" "$TARGET_BIN"
-STAGING_FILE=""
-sudo ln -sfnT "$TARGET_BIN" "$BIN_LINK"
+chmod 755 "$APPIMAGE"
+mv -fT "$APPIMAGE" "$TARGET_BIN"
 
-echo "Signal Desktop installed: $BIN_LINK -> $TARGET_BIN"
+echo "Signal Desktop installed: $TARGET_BIN"
