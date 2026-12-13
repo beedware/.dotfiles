@@ -5,8 +5,11 @@ set -eu
 
 sudo xbps-install -Sy curl gnupg fuse
 
+VERSION="8.38.0"
+CHECKSUM="e30880f87d7eeabf80b2a37e077ea334722a657777b6e30157233d467f6ab9cc"
 APPIMAGE="signal-desktop.AppImage"
 BASE_URL="https://updates.signal.org"
+RELEASE_URL="$BASE_URL/desktop/signal-desktop_${VERSION}_x86_64.AppImage"
 SIGNER="4B16B7232DFAA439AD791002EF9F501F13EED94C"
 TARGET_BIN="/opt/$APPIMAGE"
 BIN_LINK="/usr/local/bin/signal-desktop"
@@ -24,9 +27,10 @@ trap cleanup EXIT
 cd "$TMP_DIR"
 mkdir -m 700 gnupg
 
-curl -fL -o "$APPIMAGE" "$BASE_URL/desktop/$APPIMAGE"
+curl -fL -o "$APPIMAGE" "$RELEASE_URL"
+printf '%s  %s\n' "$CHECKSUM" "$APPIMAGE" | sha256sum --check
 curl -fL -o signal-appimage.asc "$BASE_URL/static/desktop/appimage.asc"
-curl -fL -o "$APPIMAGE.gpg" "$BASE_URL/desktop/$APPIMAGE.gpg"
+curl -fL -o "$APPIMAGE.gpg" "$RELEASE_URL.gpg"
 
 gpg --batch --homedir "$TMP_DIR/gnupg" --import signal-appimage.asc
 # The pinned fingerprint supplies trust for this verification.
