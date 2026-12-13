@@ -8,3 +8,23 @@ command -v npm >/dev/null 2>&1 || { echo "npm is not installed. Run add/node fir
 npm install -g @opencode/cli --allow-scripts=@opencode/cli
 
 opencode --version
+
+VERSION="2.5.1"
+APPIMAGE="opencode-desktop-linux-x86_64.AppImage"
+CHECKSUM="d194cd6b36cc45fd8167e000af8e4462a3a7ce3793e3b33fd80f1549dc302fc4"
+URL="https://opencode.ai/files/bin/$VERSION/$APPIMAGE"
+INSTALL_DIR="$HOME/.local/bin"
+TARGET_BIN="$INSTALL_DIR/opencode-desktop"
+
+mkdir -p "$INSTALL_DIR"
+TMP_DIR="$(mktemp -d "$INSTALL_DIR/.opencode-desktop.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT
+cd "$TMP_DIR"
+
+curl -fL -o "$APPIMAGE" "$URL"
+printf '%s  %s\n' "$CHECKSUM" "$APPIMAGE" | sha256sum --check
+
+chmod 755 "$APPIMAGE"
+mv -fT "$APPIMAGE" "$TARGET_BIN"
+
+echo "OpenCode Desktop installed: $TARGET_BIN"
