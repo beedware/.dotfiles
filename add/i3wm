@@ -7,6 +7,7 @@ sudo xbps-install -Sy \
     arandr \
     bc \
     brightnessctl \
+    dbus \
     dex \
     dunst \
     feh \
@@ -29,3 +30,15 @@ sudo xbps-install -Sy \
     xss-lock \
     xdg-desktop-portal-gtk \
     xsettingsd
+
+sudo tee /usr/share/xsessions/i3.desktop >/dev/null <<'EOF'
+[Desktop Entry]
+Name=i3
+Comment=improved dynamic tiling window manager
+Exec=dbus-run-session -- i3
+TryExec=i3
+Type=XSession
+X-LightDM-DesktopName=i3
+DesktopNames=i3
+Keywords=tiling;wm;windowmanager;window;manager;
+EOF
