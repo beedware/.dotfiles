@@ -12,6 +12,8 @@ mv ~/.bashrc ~/.bashrc.bak
 git clone https://github.com/beedware/.dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 stow .
+mkdir ~/.config
+ln -sfn $HOME/.dotfiles/.config/mimeapps.list $HOME/.config/mimeapps.list
 ~/.dotfiles/.local/bin/themer init
 ```
 
