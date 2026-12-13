@@ -2,4 +2,4 @@
 Type=Application
 Name=XFCE Polkit
 Exec=/usr/libexec/xfce-polkit
-OnlyShowIn=i3;
+OnlyShowIn=i3;XFCE;
