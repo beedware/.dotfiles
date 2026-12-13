@@ -10,16 +10,11 @@ Back up the existing Bash configuration:
 mv ~/.bashrc ~/.bashrc.bak
 ```
 
-Clone the dotfiles repository:
+Clone and apply the dotfiles:
 
 ```bash
 git clone https://github.com/beedware/.dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
-```
-
-Apply the dotfiles:
-
-```bash
 stow .
 ```
 
