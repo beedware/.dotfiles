@@ -2,9 +2,6 @@ general.import = [
   "~/.config/alacritty/theme.toml"
 ]
 
-[window]
-resize_increments = true
-
 [font]
 size = 12.0
 
