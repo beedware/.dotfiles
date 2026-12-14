@@ -12,6 +12,8 @@ vim.keymap.set("n", "<leader>da", function()
   vim.diagnostic.setqflist()
 end, { desc = "Show all diagnostics in quickfix" })
 
+vim.keymap.set("t", "<Esc>", "<Esc>", { desc = "Send Escape to the terminal" })
+
 vim.keymap.set("n", "<leader>ta", function()
   if vim.wo.arabic then
     if vim.b._arabic_toggle_manages_spell == nil then
