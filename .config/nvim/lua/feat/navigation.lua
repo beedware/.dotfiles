@@ -125,7 +125,7 @@ return {
           vim.keymap.set("n", "gO", function()
             require("fzf-lua").lsp_document_symbols()
           end, { buffer = args.buf, desc = "LSP: document symbols" })
-          vim.keymap.set("n", "gd", function()
+          vim.keymap.set("n", "<C-]>", function()
             require("fzf-lua").lsp_definitions()
           end, { buffer = args.buf, desc = "Go to definition" })
         end,
