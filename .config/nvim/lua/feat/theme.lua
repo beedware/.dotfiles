@@ -86,6 +86,9 @@ return {
               return not vim.startswith(vim.bo.filetype, "Neogit")
             end,
             fmt = function(branch)
+              if branch == "" then
+                return ""
+              end
               local name = branch:gsub("%%%%", "%%")
               if vim.fn.strchars(name) <= 16 then
                 return "@" .. branch
