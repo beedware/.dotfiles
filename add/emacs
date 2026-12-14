@@ -26,3 +26,5 @@ pipx install ical2orgpy
 
 "$add_root/tex"
 "$add_root/typst"
+
+sh "$add_root/.link-desktop" emacs-daemon.desktop

@@ -3,6 +3,8 @@ set -eu
 
 # tags: #pkg
 
+add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
 sudo xbps-install -Sy curl
 
 VERSION="2.22.4"
@@ -23,5 +25,6 @@ printf '%s  %s\n' "$CHECKSUM" "$APPIMAGE" | sha256sum --check
 
 chmod 755 "$APPIMAGE"
 mv -fT "$APPIMAGE" "$TARGET_BIN"
+sh "$add_root/.link-desktop" heroic.desktop
 
 echo "Heroic installed: $TARGET_BIN"

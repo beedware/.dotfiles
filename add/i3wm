@@ -3,6 +3,8 @@ set -eu
 
 # tags: #app
 
+add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
 sudo xbps-install -Sy \
     arandr \
     bc \
@@ -42,3 +44,5 @@ X-LightDM-DesktopName=i3
 DesktopNames=i3
 Keywords=tiling;wm;windowmanager;window;manager;
 EOF
+
+sh "$add_root/.link-desktop" floatitty.desktop

@@ -3,6 +3,8 @@ set -eu
 
 # tags: #pkg
 
+add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
 command -v npm >/dev/null 2>&1 || { echo "npm is not installed. Run add/node first."; exit 1; }
 
 npm install -g @opencode/cli --allow-scripts=@opencode/cli
@@ -26,5 +28,6 @@ printf '%s  %s\n' "$CHECKSUM" "$APPIMAGE" | sha256sum --check
 
 chmod 755 "$APPIMAGE"
 mv -fT "$APPIMAGE" "$TARGET_BIN"
+sh "$add_root/.link-desktop" opencode.desktop
 
 echo "OpenCode Desktop installed: $TARGET_BIN"

@@ -29,3 +29,5 @@ flatpak install flathub org.libreoffice.LibreOffice
 "$add_root/firefox"
 "$add_root/emacs"
 "$add_root/printers"
+
+sh "$add_root/.link-desktop" mpvcam.desktop

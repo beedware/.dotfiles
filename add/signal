@@ -3,6 +3,8 @@ set -eu
 
 # tags: #pkg
 
+add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
 sudo xbps-install -Sy curl gnupg fuse
 
 VERSION="8.38.0"
@@ -33,5 +35,6 @@ gpg --batch --homedir "$TMP_DIR/gnupg" --trust-model always --assert-signer "$SI
 
 chmod 755 "$APPIMAGE"
 mv -fT "$APPIMAGE" "$TARGET_BIN"
+sh "$add_root/.link-desktop" signal-desktop.desktop chat.desktop
 
 echo "Signal Desktop installed: $TARGET_BIN"

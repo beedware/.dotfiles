@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+applications_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+
+mkdir -p "$applications_dir"
+for desktop do
+    source="$repo_root/.local/share/applications/$desktop"
+    target="$applications_dir/$desktop"
+    if [ ! -f "$source" ]; then
+        printf 'Desktop launcher not found: %s\n' "$source" >&2
+        exit 1
+    fi
+    if [ -L "$target" ] && [ "$target" -ef "$source" ]; then
+        continue
+    fi
+    ln -sT -- "$source" "$target"
+done

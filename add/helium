@@ -3,6 +3,8 @@ set -eu
 
 # tags: #pkg
 
+add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
 sudo xbps-install -Sy curl
 
 VERSION="0.22.6.1"
@@ -23,5 +25,6 @@ printf '%s  %s\n' "$CHECKSUM" "$APPIMAGE" | sha256sum --check
 
 chmod 755 "$APPIMAGE"
 mv -fT "$APPIMAGE" "$TARGET_BIN"
+sh "$add_root/.link-desktop" helium.desktop
 
 echo "Helium installed: $TARGET_BIN"

@@ -46,6 +46,9 @@ __pycache__
 add
 rem
 
+# Desktop launchers are linked by their installers.
+^/\.local/share/applications$
+
 # Local/private configs that should not be stowed or tracked publicly.
 ^/configs
 .mozilla

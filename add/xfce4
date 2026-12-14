@@ -79,5 +79,7 @@ sudo xbps-install -Sy \
     noto-fonts-cjk \
     noto-fonts-emoji
 
+sh "$add_root/.link-desktop" nwg-look.desktop calendar.desktop email.desktop
+
 # Reboot to apply everything
 sudo reboot
