@@ -82,7 +82,6 @@ return {
         lualine_b = {
           {
             "branch",
-            padding = { left = 1, right = 0 },
             cond = function()
               return not vim.startswith(vim.bo.filetype, "Neogit")
             end,
@@ -100,18 +99,14 @@ return {
           {
             "filetype",
             cond = function()
-              return #vim.lsp.get_clients { bufnr = 0 } == 0
+              return vim.bo.filetype ~= "NeogitStatus" and #vim.lsp.get_clients { bufnr = 0 } == 0
             end,
           },
           {
             "lsp_status",
-            padding = { left = 1, right = 0 },
-            symbols = { spinner = { "|", "/", "-", "\\" }, done = "", separator = ", " },
+            symbols = { spinner = { "|", "/", "-", "\\" }, done = "", separator = "," },
           },
-          {
-            "diagnostics",
-            padding = { left = 1, right = 0 },
-          },
+          "diagnostics",
         },
         lualine_y = { "location" },
         lualine_z = { "progress" },
