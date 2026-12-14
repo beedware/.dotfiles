@@ -89,9 +89,9 @@ return {
             fmt = function(branch)
               local name = branch:gsub("%%%%", "%%")
               if vim.fn.strchars(name) <= 16 then
-                return branch
+                return "@" .. branch
               end
-              return (vim.fn.strcharpart(name, 0, 13):gsub("%%", "%%%%")) .. "..."
+              return "@" .. (vim.fn.strcharpart(name, 0, 12):gsub("%%", "%%%%")) .. "..."
             end,
           },
         },
