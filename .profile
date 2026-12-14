@@ -1,3 +1,4 @@
+export QT_QPA_PLATFORMTHEME=xdgdesktopportal
 export BUN_INSTALL="$HOME/.bun"
 export DOTNET_ROOT="$HOME/.dotnet"
 export DOTNET_ROOT_X64="$HOME/.dotnet"
