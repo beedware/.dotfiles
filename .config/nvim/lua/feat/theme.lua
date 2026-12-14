@@ -113,7 +113,8 @@ return {
             padding = { left = 1, right = 0 },
           },
         },
-        lualine_y = { "progress" },
+        lualine_y = { "location" },
+        lualine_z = { "progress" },
       },
       inactive_sections = {
         lualine_c = { filename },
