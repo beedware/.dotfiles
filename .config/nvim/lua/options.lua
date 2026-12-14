@@ -27,6 +27,7 @@ vim.o.relativenumber = true
 vim.o.numberwidth = 2
 
 vim.o.signcolumn = "yes"
+vim.o.showmode = false
 vim.o.splitbelow = true
 vim.o.splitright = true
 vim.o.undofile = true
