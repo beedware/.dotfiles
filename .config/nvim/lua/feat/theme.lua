@@ -1,3 +1,22 @@
+local filename = {
+  "filename",
+  path = 3,
+  shorting_target = 0,
+  fmt = function(path)
+    local cwd = vim.fn.fnamemodify(vim.fn.getcwd(), ":~"):gsub("%%", "%%%%")
+    local prefix = vim.endswith(cwd, "/") and cwd or cwd .. "/"
+    if not vim.startswith(path, prefix) then
+      return path
+    end
+
+    local relative_path = path:sub(#prefix + 1):gsub("([^/]+)/", function(directory)
+      local initial = vim.fn.strcharpart(directory, 0, 1)
+      return initial:gsub("%%", "%%%%") .. "/"
+    end)
+    return relative_path
+  end,
+}
+
 return {
   {
     "miikanissi/modus-themes.nvim",
@@ -52,6 +71,14 @@ return {
         refresh = { statusline = 80 },
       },
       sections = {
+        lualine_a = {
+          {
+            "mode",
+            fmt = function(mode)
+              return mode:sub(1, 1)
+            end,
+          },
+        },
         lualine_b = {
           {
             "branch",
@@ -68,6 +95,7 @@ return {
             end,
           },
         },
+        lualine_c = { filename },
         lualine_x = {
           {
             "filetype",
@@ -86,6 +114,9 @@ return {
           },
         },
         lualine_y = { "progress" },
+      },
+      inactive_sections = {
+        lualine_c = { filename },
       },
     },
   },
