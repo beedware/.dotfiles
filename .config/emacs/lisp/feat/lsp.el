@@ -16,8 +16,8 @@
 
 (use-package flymake
   :ensure nil
-  :bind (("C-c ! l" . flymake-show-buffer-diagnostics)
-         ("C-c ! p" . flymake-show-project-diagnostics))
+  :bind (("C-c d b" . flymake-show-buffer-diagnostics)
+         ("C-c d p" . flymake-show-project-diagnostics))
   :custom
   (flymake-start-on-save-buffer t))
 
