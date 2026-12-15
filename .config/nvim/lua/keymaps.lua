@@ -1,6 +1,7 @@
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("BuiltinLspMappings", { clear = true }),
   callback = function(args)
+    vim.keymap.set("n", "grd", vim.lsp.buf.definition, { buffer = args.buf, desc = "Go to definition" })
     vim.keymap.set("n", "grD", vim.lsp.buf.declaration, { buffer = args.buf, desc = "Go to declaration" })
   end,
 })
