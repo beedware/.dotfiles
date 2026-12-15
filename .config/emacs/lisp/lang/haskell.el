@@ -4,6 +4,9 @@
   :mode (("\\.hs\\'" . haskell-mode)
          ("\\.lhs\\'" . haskell-literate-mode)))
 
+(add-hook 'haskell-mode-hook #'conf/dape-load-for-file)
+(add-hook 'haskell-literate-mode-hook #'conf/dape-load-for-file)
+
 (conf/lsp-enable 'haskell-mode-hook
                  '((haskell-mode haskell-literate-mode) .
                    ("haskell-language-server-wrapper" "--lsp")))

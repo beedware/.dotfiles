@@ -33,6 +33,6 @@
 (require 'lang/markdown)
 (require 'lang/typst)
 ;; (require 'lang/tex)
-;; (require 'lang/python)
-;; (require 'lang/cpp)
+(require 'lang/python)
+(require 'lang/cpp)
 ;; (require 'lang/haskell)

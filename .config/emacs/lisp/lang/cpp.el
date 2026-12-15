@@ -11,6 +11,9 @@
          ("\\.hh\\'" . c++-ts-mode)
          ("\\.hxx\\'" . c++-ts-mode)))
 
+(add-hook 'c-ts-mode-hook #'conf/dape-load-for-file)
+(add-hook 'c++-ts-mode-hook #'conf/dape-load-for-file)
+
 (conf/lsp-enable 'c-ts-mode-hook
                  '((c-ts-mode c++-ts-mode) . ("clangd")))
 (add-hook 'c++-ts-mode-hook #'eglot-ensure)

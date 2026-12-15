@@ -9,6 +9,8 @@
   :mode ("\\.py\\'" . python-ts-mode)
   :interpreter ("python" . python-ts-mode))
 
+(add-hook 'python-ts-mode-hook #'conf/dape-load-for-file)
+
 (conf/lsp-enable 'python-ts-mode-hook
                  '(python-ts-mode . ("ty" "server")))
 
