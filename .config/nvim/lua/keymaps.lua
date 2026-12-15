@@ -14,6 +14,28 @@ end, { desc = "Show all diagnostics in quickfix" })
 
 vim.keymap.set("t", "<Esc>", "<Esc>", { desc = "Send Escape to the terminal" })
 
+-- :help motion-repeat
+if vim.fn.exists "##CmdAtom" == 1 then
+  local last_motion ---@type vim.event.cmdatom.data?
+  vim.api.nvim_create_autocmd("CmdAtom", {
+    callback = function(ev)
+      local motion = ev.data.moved or ev.match == "motion"
+      if motion and not (ev.data.changed or ev.data.lhs == "," or ev.data.keys == "") then
+        last_motion = ev.data
+      end
+    end,
+  })
+
+  vim.keymap.set("n", ",", function()
+    -- CmdAtom is deferred, so let it record the preceding motion first.
+    vim.schedule(function()
+      if last_motion then
+        vim.api.nvim_feedkeys(last_motion.keys or last_motion.lhs, last_motion.keys and "n" or "m", false)
+      end
+    end)
+  end, { desc = "Repeat last motion" })
+end
+
 vim.keymap.set("n", "<leader>ta", function()
   if vim.wo.arabic then
     if vim.b._arabic_toggle_manages_spell == nil then
