@@ -1,7 +1,6 @@
 ;;; git.el --- Git configuration -*- lexical-binding: t; -*-
 
 (use-package magit
-  :bind ("C-c g" . magit-status)
   :custom
   (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1))
 
