@@ -1,7 +1,20 @@
 return {
   "stevearc/oil.nvim",
   lazy = false,
-  keys = { { "-", "<cmd>Oil<cr>", desc = "Open file explorer" } },
+  keys = {
+    {
+      "<leader>.",
+      function()
+        local oil = require "oil"
+        if vim.bo.filetype == "oil" then
+          oil.close()
+        else
+          oil.open()
+        end
+      end,
+      desc = "Toggle file explorer",
+    },
+  },
   opts = {
     delete_to_trash = true,
     view_options = { show_hidden = true },
