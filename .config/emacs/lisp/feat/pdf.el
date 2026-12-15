@@ -8,15 +8,6 @@
                            (display-line-numbers-mode 0)
                            (pdf-view-fit-page-to-window)))
          (pdf-view-mode . pdf-isearch-minor-mode))
-  :bind (:map pdf-view-mode-map
-              ("j" . pdf-view-next-line-or-next-page)
-              ("k" . pdf-view-previous-line-or-previous-page)
-              ("J" . pdf-view-next-page)
-              ("K" . pdf-view-previous-page)
-              ("+" . pdf-view-enlarge)
-              ("-" . pdf-view-shrink)
-              ("=" . pdf-view-fit-page-to-window)
-              ("w" . pdf-view-fit-width-to-window))
   :custom
   (pdf-view-display-size 'fit-page)
   (pdf-view-midnight-colors '("#ffffff" . "#000000"))
