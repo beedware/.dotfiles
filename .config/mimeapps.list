@@ -39,3 +39,4 @@ image/gif=mpv.desktop;nsxiv.desktop;
 application/octet-stream=libresprite.desktop;
 application/xml=firefox.desktop;
 application/x-xz-compressed-tar=xarchiver.desktop;
+text/markdown=org.neovim.nvim.desktop;
