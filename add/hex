@@ -5,9 +5,9 @@ set -eu
 
 add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
-# Hex 3.9.0, Linux x64
+# Hex 3.9.1, Linux x64
 BIN="hex"
-CHECKSUM="b971512b2b017377a5aa746da3a0de563d4c6c450892971de09ae424320fc2c8"
+CHECKSUM="c954afdfa9cc596fe56c4b8cd4f7c48a72544ff62c453c1ab85669a2d8a5889e"
 URL="https://anoma.ly/release/hex/files/$CHECKSUM/$BIN"
 INSTALL_DIR="$HOME/.local/bin"
 TARGET_BIN="$INSTALL_DIR/$BIN"
