@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+# tags: #pkg
+
+add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+# Hex 3.9.0, Linux x64
+BIN="hex"
+CHECKSUM="b971512b2b017377a5aa746da3a0de563d4c6c450892971de09ae424320fc2c8"
+URL="https://anoma.ly/release/hex/files/$CHECKSUM/$BIN"
+INSTALL_DIR="$HOME/.local/bin"
+TARGET_BIN="$INSTALL_DIR/$BIN"
+ICON_PATH="icons/hicolor/256x256/apps/anomaly.hex.png"
+TARGET_ICON="${XDG_DATA_HOME:-$HOME/.local/share}/$ICON_PATH"
+
+mkdir -p "$INSTALL_DIR"
+TMP_DIR="$(mktemp -d "$INSTALL_DIR/.hex.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT
+cd "$TMP_DIR"
+
+curl -fL -o "$BIN" "$URL"
+printf '%s  %s\n' "$CHECKSUM" "$BIN" | sha256sum --check
+
+chmod 755 "$BIN"
+mv -fT "$BIN" "$TARGET_BIN"
+sh "$add_root/.link-desktop" hex.desktop
+
+mkdir -p "$(dirname -- "$TARGET_ICON")"
+if [ ! -e "$TARGET_ICON" ] && [ ! -L "$TARGET_ICON" ]; then
+    ln -sT -- "$add_root/../.local/share/$ICON_PATH" "$TARGET_ICON"
+fi
+
+echo "Hex installed: $TARGET_BIN"

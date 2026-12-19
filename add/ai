@@ -31,3 +31,11 @@ mv -fT "$APPIMAGE" "$TARGET_BIN"
 sh "$add_root/.link-desktop" opencode.desktop
 
 echo "OpenCode Desktop installed: $TARGET_BIN"
+
+if [ -t 0 ]; then
+    printf 'Install Hex? [y/N]: '
+    read -r choice || choice=
+    case "$choice" in
+        y|Y|yes|YES) "$add_root/hex" ;;
+    esac
+fi
