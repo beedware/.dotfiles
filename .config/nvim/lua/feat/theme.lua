@@ -37,7 +37,6 @@ return {
         end
       end,
       on_highlights = function(highlights, colors)
-        highlights.MCursor = { reverse = true }
         highlights.LspReferenceTarget = {}
         highlights.Whitespace = { fg = colors.bg_status_line_active }
         highlights.NeogitActiveItem = { bg = colors.bg_dim, fg = colors.fg_main }
