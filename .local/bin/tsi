@@ -52,6 +52,9 @@ CONFIG = LauncherConfig(
         DirectorySource(
             base_dir=Path("~/Compendium/Notebook"), depth=1, key_prefix="compendium/Notebook/"
         ),
+        DirectorySource(
+            base_dir=Path("~/Compendium/Notebook/KCL"), depth=1, key_prefix="compendium/Notebook/KCL/"
+        ),
         DirectorySource(base_dir=Path("~"), depth=1, key_prefix="home/"),
     ),
     default_target=Path("~"),
