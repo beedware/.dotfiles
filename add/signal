@@ -7,8 +7,8 @@ add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 sudo xbps-install -Sy curl gnupg fuse
 
-VERSION="8.38.0"
-CHECKSUM="e30880f87d7eeabf80b2a37e077ea334722a657777b6e30157233d467f6ab9cc"
+VERSION="8.39.3"
+CHECKSUM="175bf1ab519e3904ccd7c9b7fa41ddc0e5e0047d9880e3ecc0bdcbb585b1fa93"
 APPIMAGE="signal-desktop.AppImage"
 BASE_URL="https://updates.signal.org"
 RELEASE_URL="$BASE_URL/desktop/signal-desktop_${VERSION}_x86_64.AppImage"
