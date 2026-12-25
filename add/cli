@@ -13,6 +13,7 @@ sudo xbps-install -Sy \
     fastfetch \
     flac \
     7zip \
+    aria2 \
     ImageMagick
 
 "$add_root/pde"
