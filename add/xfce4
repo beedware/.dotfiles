@@ -59,6 +59,14 @@ cd ~/.dotfiles
 ln -sfn ../.dotfiles/.config/autostart ~/.config/autostart
 ln -sfn ../.dotfiles/.config/pipewire ~/.config/pipewire
 
+sudo install -Dm644 "$add_root/../.local/share/icons/hicolor/scalable/status/lightdm-dark-avatar.svg" \
+    /usr/local/share/lightdm/dark-avatar.svg
+sudo mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+sudo tee /etc/lightdm/lightdm-gtk-greeter.conf.d/50-dark-avatar.conf >/dev/null <<'EOF'
+[greeter]
+default-user-image=/usr/local/share/lightdm/dark-avatar.svg
+EOF
+
 # Start services after packages and config links are in place
 sudo ln -sfn /etc/sv/dbus /var/service/dbus
 sudo ln -sfn /etc/sv/lightdm /var/service/lightdm
