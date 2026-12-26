@@ -51,7 +51,7 @@ rem
 
 # Local/private configs that should not be stowed or tracked publicly.
 ^/\.Xresources$
-^/\.screen/current\.sh$
+^/\.display/monitors\.sh$
 ^/configs
 .mozilla
 .voidlinux

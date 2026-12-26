@@ -288,26 +288,30 @@ class GtkTheme:
 class ScreenLayout:
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path).expanduser()
-        self.script = self.path / "current.sh"
+        self.script = self.path / "monitors.sh"
 
     def setup(self, cli: "CLI") -> bool:
         if self.script.is_file():
             return True
         profiles = sorted(
-            script.parent.name for script in self.path.glob("*/screens.sh") if script.is_file()
+            script.parent.name for script in self.path.glob("*/monitors.sh") if script.is_file()
         )
         if not profiles:
-            raise RuntimeError(f"No screen profiles found in {self.path}")
-        selected = cli.choose("Choose a screen layout", profiles)
+            raise RuntimeError(f"No display profiles found in {self.path}")
+        selected = cli.choose("Choose a display profile", profiles)
         if selected is None:
             return False
 
         profile = self.path / selected
+        installer = profile / "install.sh"
+        if installer.is_file():
+            subprocess.run(["sh", str(installer)], check=True)
+
         resources = self.path.parent / ".Xresources"
         source = profile / ".Xresource"
         if source.is_file() and not resources.exists() and not resources.is_symlink():
             shutil.copyfile(source, resources)
-        shutil.copy2(profile / "screens.sh", self.script)
+        shutil.copy2(profile / "monitors.sh", self.script)
         self.script.chmod(self.script.stat().st_mode | 0o100)
         return True
 
@@ -453,7 +457,7 @@ def main() -> None:
     if args.theme:
         mode = args.theme
 
-    screen_layout = ScreenLayout(home / ".screen")
+    screen_layout = ScreenLayout(home / ".display")
     if not screen_layout.setup(cli):
         return
 

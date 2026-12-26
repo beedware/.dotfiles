@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Screen Layout
+Exec=sh -c "cd && if [ -x .display/monitors.sh ]; then exec ./.display/monitors.sh; fi"
+OnlyShowIn=XFCE;i3;

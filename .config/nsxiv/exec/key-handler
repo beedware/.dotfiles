@@ -14,7 +14,7 @@ from pathlib import Path
 
 HOME = Path.home()
 WALLPAPER = HOME / ".config/wallpaper/current.jpg"
-SCREENS = HOME / ".screen/current.sh"
+SCREENS = HOME / ".display/monitors.sh"
 DBROWSE = HOME / ".config/rofi/modes/dbrowse"
 
 
