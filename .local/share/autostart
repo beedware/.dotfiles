@@ -1,8 +1,9 @@
 #!/bin/sh
 
 dbus-update-activation-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP 2>/dev/null
-dex --autostart --environment i3
 
-[ -x "$HOME/.screenlayout/screens.sh" ] && "$HOME/.screenlayout/screens.sh"
+[ -x "$HOME/.screen/current.sh" ] && "$HOME/.screen/current.sh"
+
+dex --autostart --environment i3
 
 pgrep -x xss-lock >/dev/null || xss-lock --transfer-sleep-lock -- "$HOME/.config/rofi/modes/locker" --nofork &

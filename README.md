@@ -22,6 +22,8 @@ The repo includes `.stowrc`, so `stow .` uses `--no-folding`. Stow creates real
 directories like `~/.config/nvim` and `~/.local/bin`, then symlinks only the
 files inside them.
 
+For X11 display setup, see [`.screen/README.md`](.screen/README.md).
+
 Configure MIME associations:
 
 ```bash

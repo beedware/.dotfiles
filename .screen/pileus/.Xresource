@@ -1,0 +1,8 @@
+Nsxiv.window.background: #000000
+Nsxiv.window.foreground: #ffffff
+Nsxiv.bar.background:    #000000
+Nsxiv.bar.foreground:    #ffffff
+Nsxiv.mark.foreground:   #ff5f59
+
+Xft.dpi: 144
+Xcursor.size: 36

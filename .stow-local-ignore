@@ -50,6 +50,8 @@ rem
 ^/\.local/share/applications$
 
 # Local/private configs that should not be stowed or tracked publicly.
+^/\.Xresources$
+^/\.screen/current\.sh$
 ^/configs
 .mozilla
 .voidlinux

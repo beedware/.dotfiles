@@ -3,3 +3,5 @@ Nsxiv.window.foreground: #ffffff
 Nsxiv.bar.background:    #000000
 Nsxiv.bar.foreground:    #ffffff
 Nsxiv.mark.foreground:   #ff5f59
+
+Xft.dpi: 96

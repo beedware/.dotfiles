@@ -1,5 +1,5 @@
 [Desktop Entry]
 Type=Application
 Name=Screen Layout
-Exec=sh -c "if [ -x \"$HOME/.screenlayout/screens.sh\" ]; then exec \"$HOME/.screenlayout/screens.sh\"; fi"
+Exec=sh -c "cd && if [ -x .screen/current.sh ]; then exec ./.screen/current.sh; fi"
 OnlyShowIn=XFCE;
