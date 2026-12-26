@@ -1,8 +1,6 @@
 #!/bin/sh
 set -eu
 
-# tags: #app
-
 add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 sudo xbps-install -Sy \
@@ -13,6 +11,8 @@ sudo xbps-install -Sy \
     dex \
     dunst \
     feh \
+    gtk-update-icon-cache \
+    hicolor-icon-theme \
     i3 \
     i3blocks \
     i3lock-color \
@@ -44,5 +44,13 @@ X-LightDM-DesktopName=i3
 DesktopNames=i3
 Keywords=tiling;wm;windowmanager;window;manager;
 EOF
+
+icon_theme=/usr/share/icons/hicolor
+for size in 16 32; do
+    badge="${size}x${size}/places/i3_badge-symbolic.png"
+    sudo install -Dm644 "$add_root/../.local/share/icons/hicolor/$badge" \
+        "$icon_theme/$badge"
+done
+sudo gtk-update-icon-cache -f "$icon_theme"
 
 sh "$add_root/.link-desktop" floatitty.desktop

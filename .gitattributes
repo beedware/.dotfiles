@@ -9,3 +9,5 @@
 *.otf filter=lfs diff=lfs merge=lfs -text
 *.woff filter=lfs diff=lfs merge=lfs -text
 *.woff2 filter=lfs diff=lfs merge=lfs -text
+
+.local/share/icons/hicolor/*/places/i3_badge-symbolic.png -filter -diff -merge -text
