@@ -5,8 +5,8 @@ xrandr --output eDP --primary --mode 2240x1400 --pos 0x0 --rotate normal --scale
 feh --no-fehbg --bg-scale "$HOME/.config/wallpaper/theme.jpg"
 
 xrdb -merge <<EOF
-Xft.dpi: 120
-Xcursor.size: 30
+Xft.dpi: 144
+Xcursor.size: 36
 EOF
 
 xset s off
