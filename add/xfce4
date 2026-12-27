@@ -61,7 +61,6 @@ ln -sfn ../.dotfiles/.config/pipewire ~/.config/pipewire
 
 sudo install -Dm644 "$add_root/../.local/share/icons/hicolor/scalable/status/lightdm-dark-avatar.svg" \
     /usr/local/share/lightdm/dark-avatar.svg
-sudo rm -f /etc/lightdm/lightdm-gtk-greeter.conf.d/50-void-logo.conf /usr/local/share/lightdm/void-logo.svg
 sudo mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
 sudo tee /etc/lightdm/lightdm-gtk-greeter.conf.d/50-dark-avatar.conf >/dev/null <<'EOF'
 [greeter]
