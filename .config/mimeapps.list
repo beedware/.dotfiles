@@ -1,5 +1,5 @@
 [Default Applications]
-text/plain=nvim.desktop
+text/plain=org.neovim.nvim.desktop
 audio/flac=mpv.desktop
 application/pdf=org.pwmt.zathura.desktop
 application/vnd.comicbook+zip=org.pwmt.zathura-cb.desktop
@@ -23,7 +23,7 @@ application/x-compressed-tar=xarchiver.desktop
 
 [Added Associations]
 text/html=firefox.desktop;
-text/plain=nvim.desktop;
+text/plain=org.neovim.nvim.desktop;
 image/webp=firefox.desktop;
 audio/flac=mpv.desktop;
 application/pdf=org.pwmt.zathura.desktop;firefox.desktop;
