@@ -71,5 +71,3 @@ for size in 16 32; do
         "$icon_theme/$badge"
 done
 sudo gtk-update-icon-cache -f "$icon_theme"
-
-sh "$add_root/.link-desktop" floatitty.desktop
