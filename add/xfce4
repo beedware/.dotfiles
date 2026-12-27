@@ -79,7 +79,6 @@ sudo ln -sfn /etc/sv/bluetoothd /var/service/bluetoothd
 sudo usermod -aG wheel,audio,video,input,storage,network,bluetooth "$USER"
 
 sudo xbps-install -Sy \
-    nwg-look \
     yaru \
     papirus-icon-theme \
     nerd-fonts \

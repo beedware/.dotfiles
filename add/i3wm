@@ -5,6 +5,7 @@ add_root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 sudo xbps-install -Sy \
     arandr \
+    nwg-look \
     bc \
     brightnessctl \
     curl \
