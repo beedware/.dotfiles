@@ -256,7 +256,6 @@ Use Org's subtree sort in place of the desktop Python formatter."
         (set-face-attribute face nil :family "CommitMono Nerd Font"))))
   (blink-cursor-mode -1))
 
-(declare-function android-request-directory-access "androidfns.c" ())
 (declare-function org-capture-finalize "org-capture" (&optional stay-with-capture))
 (declare-function org-capture-kill "org-capture" ())
 (defvar org-capture-mode)
@@ -266,42 +265,35 @@ Use Org's subtree sort in place of the desktop Python formatter."
   (interactive)
   (frame-toggle-on-screen-keyboard nil nil))
 
-(defun mobile-org-request-storage ()
-  "Ask Android for access to a journal directory through SAF."
-  (interactive)
-  (unless (and (eq system-type 'android)
-               (fboundp 'android-request-directory-access))
-    (user-error "This build does not provide Android directory access"))
-  (android-request-directory-access))
-
-(defun mobile-org-actions (event)
-  "Show Org actions at touchscreen or mouse EVENT."
+(defun mobile-org-touch-agenda (event)
+  "Select an Org agenda view by tapping in a menu at EVENT."
   (interactive "e")
   (select-window (posn-window (event-start event)))
-  (let* ((actions
-          (append
-           '(("Agenda dispatcher" . org-agenda)
-             ("Backlog" . mobile-org-backlog)
-             ("Journal files" . mobile-org-open-journal)
-             ("Store link" . org-store-link)
-             ("Grant directory access (SAF)" . mobile-org-request-storage))
-           (when (derived-mode-p 'org-mode)
-             '(("Save" . save-buffer)
-               ("Cycle visibility" . org-cycle)
-               ("TODO state" . org-todo)
-               ("Schedule" . org-schedule)
-               ("Deadline" . org-deadline)
-               ("Set tags" . org-set-tags-command)
-               ("Refile" . org-refile)
-               ("Insert link" . org-insert-link)
-               ("Open link" . org-open-at-point)))
-           (when (derived-mode-p 'org-agenda-mode)
-             '(("Go to entry" . org-agenda-goto)
-               ("TODO state" . org-agenda-todo)
-               ("Schedule" . org-agenda-schedule)
-               ("Deadline" . org-agenda-deadline)))))
-         (command (x-popup-menu event (list "Org" (cons "Org" actions)))))
-    (when command (call-interactively command))))
+  (let ((view
+         (x-popup-menu
+          event
+          '("Agenda"
+            ("Agenda"
+             ("Today" . day)
+             ("Week" . week)
+             ("Fortnight" . fortnight)
+             ("Month" . month)
+             ("Year" . year)
+             ("Backlog" . "b")
+             ("All TODOs" . "t")
+             ("TODOs by state…" . "T")
+             ("Tags and properties…" . "m")
+             ("TODOs by tags and properties…" . "M")
+             ("Search entries…" . "s")
+             ("Search TODOs…" . "S")
+             ("Search by regexp…" . "/")
+             ("Stuck projects" . "#")
+             ("Agenda dispatcher…" . dispatcher))))))
+    (pcase view
+      ('nil nil)
+      ('dispatcher (call-interactively #'org-agenda))
+      ((pred stringp) (org-agenda nil view))
+      (_ (org-agenda-list nil nil view)))))
 
 (defun mobile-org-touch-capture (event)
   "Select an existing Org capture template by tapping in a menu at EVENT."
@@ -313,11 +305,6 @@ Use Org's subtree sort in place of the desktop Python formatter."
                        org-capture-templates))
          (key (x-popup-menu event (list "Capture" (cons "Capture" items)))))
     (when key (org-capture nil key))))
-
-(defun mobile-org-backlog ()
-  "Open the desktop Backlog agenda command."
-  (interactive)
-  (org-agenda nil "b"))
 
 (defun mobile-org-header-button (label command &optional mouse-command)
   "Make a tap target labeled LABEL that runs COMMAND.
@@ -340,9 +327,8 @@ When MOUSE-COMMAND is non-nil, COMMAND handles the event itself."
   (let ((keys-button (mobile-org-header-button " Keys " #'mobile-org-show-keyboard)))
     (setq-default header-line-format
                   (list keys-button
-                        (mobile-org-header-button " Agenda " #'org-agenda-list)
-                        (mobile-org-header-button " Capture " #'mobile-org-touch-capture t)
-                        (mobile-org-header-button " Org… " #'mobile-org-actions t)))
+                        (mobile-org-header-button " Agenda " #'mobile-org-touch-agenda t)
+                        (mobile-org-header-button " Capture " #'mobile-org-touch-capture t)))
     (add-hook 'org-capture-mode-hook
               (lambda ()
                 (when org-capture-mode
