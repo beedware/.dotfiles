@@ -7,6 +7,7 @@ sudo xbps-install -Sy \
     arandr \
     bc \
     brightnessctl \
+    curl \
     dbus \
     dex \
     dunst \
@@ -32,6 +33,23 @@ sudo xbps-install -Sy \
     xss-lock \
     xdg-desktop-portal-gtk \
     xsettingsd
+
+(
+    version=0.14.4
+    checksum=16c908e4de29c1528a606d2bd154ca059d35fb1cceb044e4b422d12b201651f1
+    url="https://raw.githubusercontent.com/Vladimir-csp/xdg-terminal-exec/v${version}/xdg-terminal-exec"
+    install_dir="$HOME/.local/bin"
+
+    mkdir -p "$install_dir"
+    stage="$(mktemp -d "$install_dir/.xdg-terminal-exec.XXXXXX")"
+    trap 'rm -rf "$stage"' EXIT
+
+    cd "$stage"
+    curl -fL -o xdg-terminal-exec "$url"
+    printf '%s  %s\n' "$checksum" xdg-terminal-exec | sha256sum --check
+    chmod 755 xdg-terminal-exec
+    mv -fT xdg-terminal-exec "$install_dir/xdg-terminal-exec"
+)
 
 sudo tee /usr/share/xsessions/i3.desktop >/dev/null <<'EOF'
 [Desktop Entry]
