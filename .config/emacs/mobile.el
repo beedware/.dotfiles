@@ -8,12 +8,13 @@
 
 ;;; Storage
 
-;; Direct: M-x android-request-storage-access.
+;; Direct: M-x android-request-storage-access; if granted, use
+;; /sdcard/Compendium/Journal/ below.
 ;;
-;; SAF: M-x android-request-directory-access; select Compendium/Journal. It
-;; will be in /content/storage/.
+;; SAF: M-x android-request-directory-access. Use the path to Journal shown
+;; under /content/storage/ after granting access.
 (defvar mobile-storage-directory
-  (expand-file-name "Compendium/Journal/" "/sdcard/")
+  "/content/storage/com.android.externalstorage.documents/primary:Compendium/Journal/"
   "Absolute path to the existing Compendium/Journal directory on the phone.")
 
 (defconst mobile-org-directory
