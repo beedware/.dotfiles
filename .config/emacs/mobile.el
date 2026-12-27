@@ -2,9 +2,7 @@
 
 ;; Install as ~/.emacs.d/init.el inside Android Emacs's private home.
 ;;
-;; Close the splash screen to get the *scratch* buffer, this will open up the
-;; keyboard. Emacs's Meta button also brings up the keyboard once this init is
-;; loaded.
+;; Tap Keys at the top to open the on-screen keyboard.
 
 ;;; Storage
 
@@ -219,8 +217,8 @@ Use Org's subtree sort in place of the desktop Python formatter."
              :prepend t
              :empty-lines-before 0))))
 
-(defvar mobile-org-theme 'modus-vivendi
-  "Built-in theme to load. Use modus-operandi for the desktop light theme.")
+(defvar mobile-org-theme nil
+  "Theme override, or nil to follow Android and fall back to Modus Vivendi.")
 (defvar mobile-org-font-height 150
   "Text size in tenths of a point.")
 
@@ -233,8 +231,23 @@ Use Org's subtree sort in place of the desktop Python formatter."
       split-width-threshold nil
       ring-bell-function #'ignore)
 
-(when (memq mobile-org-theme (custom-available-themes))
-  (load-theme mobile-org-theme t))
+(defun mobile-org-apply-theme (mode)
+  "Apply the Modus theme for Android's light or dark MODE."
+  (let ((theme (or mobile-org-theme
+                   (if (eq mode 'light) 'modus-operandi 'modus-vivendi))))
+    (when (or (memq theme custom-enabled-themes)
+              (memq theme (custom-available-themes)))
+      (unless (memq theme custom-enabled-themes)
+        (load-theme theme t))
+      (dolist (other '(modus-operandi modus-vivendi))
+        (when (and (not (eq other theme)) (memq other custom-enabled-themes))
+          (disable-theme other))))))
+
+(mobile-org-apply-theme
+ (when (eq window-system 'android) (bound-and-true-p toolkit-theme)))
+(when (and (eq window-system 'android) (boundp 'toolkit-theme))
+  (add-hook 'toolkit-theme-set-functions #'mobile-org-apply-theme))
+
 (set-face-attribute 'default nil :height mobile-org-font-height)
 (when (display-graphic-p)
   (let ((families (font-family-list)))
@@ -247,6 +260,11 @@ Use Org's subtree sort in place of the desktop Python formatter."
 (declare-function org-capture-finalize "org-capture" (&optional stay-with-capture))
 (declare-function org-capture-kill "org-capture" ())
 (defvar org-capture-mode)
+
+(defun mobile-org-show-keyboard ()
+  "Show the Android on-screen keyboard."
+  (interactive)
+  (frame-toggle-on-screen-keyboard nil nil))
 
 (defun mobile-org-request-storage ()
   "Ask Android for access to a journal directory through SAF."
@@ -319,17 +337,19 @@ When MOUSE-COMMAND is non-nil, COMMAND handles the event itself."
   (tool-bar-mode -1)
   (when (fboundp 'modifier-bar-mode)
     (modifier-bar-mode 1))
-  (setq-default
-   header-line-format
-   (list (mobile-org-header-button " Agenda " #'org-agenda-list)
-         (mobile-org-header-button " Capture " #'mobile-org-touch-capture t)
-         (mobile-org-header-button " Org… " #'mobile-org-actions t)))
-  (add-hook 'org-capture-mode-hook
-            (lambda ()
-              (when org-capture-mode
-                (setq-local header-line-format
-                            (list (mobile-org-header-button " Finish " #'org-capture-finalize)
-                                  (mobile-org-header-button " Abort " #'org-capture-kill))))))
+  (let ((keys-button (mobile-org-header-button " Keys " #'mobile-org-show-keyboard)))
+    (setq-default header-line-format
+                  (list keys-button
+                        (mobile-org-header-button " Agenda " #'org-agenda-list)
+                        (mobile-org-header-button " Capture " #'mobile-org-touch-capture t)
+                        (mobile-org-header-button " Org… " #'mobile-org-actions t)))
+    (add-hook 'org-capture-mode-hook
+              (lambda ()
+                (when org-capture-mode
+                  (setq-local header-line-format
+                              (list keys-button
+                                    (mobile-org-header-button " Finish " #'org-capture-finalize)
+                                    (mobile-org-header-button " Abort " #'org-capture-kill)))))))
   (add-to-list 'display-buffer-alist
                '("\\`CAPTURE-" (display-buffer-same-window))))
 ;;; mobile.el ends here
