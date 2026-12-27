@@ -20,6 +20,7 @@ x-scheme-handler/ptsave=powdertoy-uk.co.powdertoy.tpt.desktop
 application/octet-stream=libresprite.desktop
 application/x-xz-compressed-tar=xarchiver.desktop
 application/x-compressed-tar=xarchiver.desktop
+application/lrf=calibre-lrfviewer.desktop
 
 [Added Associations]
 text/html=firefox.desktop;
