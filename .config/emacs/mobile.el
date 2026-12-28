@@ -56,6 +56,10 @@
   (interactive)
   (dired org-directory))
 
+(with-eval-after-load 'dired
+  (define-key dired-mode-map [mouse-2] #'dired-mouse-find-file)
+  (setopt dired-kill-when-opening-new-dired-buffer t))
+
 (setq-default indent-tabs-mode nil tab-width 4)
 (setq require-final-newline t
       default-input-method "arabic"
