@@ -67,6 +67,34 @@
       backup-directory-alist
       `(("." . ,(expand-file-name "backups/" user-emacs-directory))))
 
+(defvar-local mobile-org--saved-paragraph-direction nil
+  "Local binding and value of `bidi-paragraph-direction' before Arabic input.")
+
+(defun mobile-org--enable-arabic-direction ()
+  "Display the current buffer right-to-left when Arabic input is active."
+  (when (equal current-input-method "arabic")
+    (setq mobile-org--saved-paragraph-direction
+          (cons (local-variable-p 'bidi-paragraph-direction) bidi-paragraph-direction))
+    (setq-local bidi-paragraph-direction 'right-to-left)))
+
+(defun mobile-org--restore-paragraph-direction ()
+  "Restore the buffer's paragraph direction after leaving Arabic input."
+  (when mobile-org--saved-paragraph-direction
+    (if (car mobile-org--saved-paragraph-direction)
+        (setq-local bidi-paragraph-direction (cdr mobile-org--saved-paragraph-direction))
+      (kill-local-variable 'bidi-paragraph-direction))
+    (setq mobile-org--saved-paragraph-direction nil)))
+
+(add-hook 'input-method-activate-hook #'mobile-org--enable-arabic-direction)
+(add-hook 'input-method-deactivate-hook #'mobile-org--restore-paragraph-direction)
+
+(defun mobile-org-toggle-arabic ()
+  "Toggle Arabic input in the current buffer."
+  (interactive)
+  (if (equal current-input-method "arabic")
+      (deactivate-input-method)
+    (activate-input-method "arabic")))
+
 ;;; Agenda and refile
 
 (setq org-agenda-files '("inbox.org" "kings.org" "hijri.org" "sched.org")
@@ -258,18 +286,16 @@
   (menu-bar-mode -1)
   (tool-bar-mode -1)
   (let ((keys (mobile-org-header-button
-               " Keys " (lambda (_) (frame-toggle-on-screen-keyboard nil nil)))))
+               " Keys " (lambda (_) (frame-toggle-on-screen-keyboard nil nil))))
+        (arabic (mobile-org-header-button
+                 " Arabic " (lambda (_) (mobile-org-toggle-arabic)))))
     (setq-default header-line-format
                   (list keys
                         (mobile-org-header-button
                          " Org " (lambda (_) (mobile-org-find-file)))
                         (mobile-org-header-button " Agenda " #'mobile-org-touch-agenda)
                         (mobile-org-header-button " Capture " #'mobile-org-touch-capture)
-                        (mobile-org-header-button
-                         " Command "
-                         (lambda (_)
-                           (frame-toggle-on-screen-keyboard nil nil)
-                           (call-interactively #'execute-extended-command)))))
+                        arabic))
     (add-hook 'org-capture-mode-hook
               (lambda ()
                 (when (bound-and-true-p org-capture-mode)
@@ -278,7 +304,8 @@
                                     (mobile-org-header-button
                                      " Finish " (lambda (_) (org-capture-finalize)))
                                     (mobile-org-header-button
-                                     " Abort " (lambda (_) (org-capture-kill)))))))))
+                                     " Abort " (lambda (_) (org-capture-kill)))
+                                    arabic))))))
   (add-to-list 'display-buffer-alist
                '("\\`CAPTURE-" (display-buffer-same-window))))
 ;;; mobile.el ends here
