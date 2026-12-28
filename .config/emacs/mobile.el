@@ -264,7 +264,12 @@
                         (mobile-org-header-button
                          " Org " (lambda (_) (mobile-org-find-file)))
                         (mobile-org-header-button " Agenda " #'mobile-org-touch-agenda)
-                        (mobile-org-header-button " Capture " #'mobile-org-touch-capture)))
+                        (mobile-org-header-button " Capture " #'mobile-org-touch-capture)
+                        (mobile-org-header-button
+                         " Command "
+                         (lambda (_)
+                           (frame-toggle-on-screen-keyboard nil nil)
+                           (call-interactively #'execute-extended-command)))))
     (add-hook 'org-capture-mode-hook
               (lambda ()
                 (when (bound-and-true-p org-capture-mode)
