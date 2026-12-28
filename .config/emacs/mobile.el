@@ -231,8 +231,6 @@
   (add-hook 'toolkit-theme-set-functions #'mobile-org-apply-theme)
   (menu-bar-mode -1)
   (tool-bar-mode -1)
-  (when (fboundp 'modifier-bar-mode)
-    (modifier-bar-mode 1))
   (let ((keys (mobile-org-header-button
                " Keys " (lambda (_) (frame-toggle-on-screen-keyboard nil nil)))))
     (setq-default header-line-format
