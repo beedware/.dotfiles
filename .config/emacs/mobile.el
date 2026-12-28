@@ -31,6 +31,20 @@
 (global-set-key (kbd "C-c a") #'org-agenda)
 (global-set-key (kbd "C-c c") #'org-capture)
 (global-set-key (kbd "C-c l") #'org-store-link)
+(global-set-key (kbd "C-c o f") #'mobile-org-find-file)
+
+(defun mobile-org-find-file ()
+  "Find an Org file by name in `org-directory' or its subdirectories."
+  (interactive)
+  (unless (file-directory-p org-directory)
+    (user-error "Org directory not found: %s" org-directory))
+  (let ((files (directory-files-recursively org-directory "\\.org\\'")))
+    (unless files
+      (user-error "No Org files found in %s" org-directory))
+    (let* ((names (mapcar (lambda (file) (file-relative-name file org-directory))
+                          files))
+           (name (completing-read "Find Org file: " names nil t)))
+      (find-file (expand-file-name name org-directory)))))
 
 (defun mobile-org-open-journal ()
   "Browse the journal directory."

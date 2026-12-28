@@ -7,6 +7,20 @@
   "Return FILE inside `conf/journal-directory'."
   (expand-file-name file conf/journal-directory))
 
+(defun conf/org-find-file ()
+  "Find an Org file by name in `org-directory' or its subdirectories."
+  (interactive)
+  (require 'org)
+  (unless (file-directory-p org-directory)
+    (user-error "Org directory not found: %s" org-directory))
+  (let ((files (directory-files-recursively org-directory "\\.org\\'")))
+    (unless files
+      (user-error "No Org files found in %s" org-directory))
+    (let* ((names (mapcar (lambda (file) (file-relative-name file org-directory))
+                          files))
+           (name (completing-read "Find Org file: " names nil t)))
+      (find-file (expand-file-name name org-directory)))))
+
 (defun conf/org-agenda-skip-hijri-outside-day-view ()
   "Hide Hijri entries unless the agenda is showing a single day."
   (when (and (equal buffer-file-name (conf/journal-file "hijri.org"))
@@ -20,7 +34,8 @@
   :ensure nil
   :bind (("C-c a" . org-agenda)
          ("C-c c" . org-capture)
-         ("C-c l" . org-store-link))
+         ("C-c l" . org-store-link)
+         ("C-c o f" . conf/org-find-file))
   :config
   (setq org-ellipsis "..."
         org-startup-folded 'content
