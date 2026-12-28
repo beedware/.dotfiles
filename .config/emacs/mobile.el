@@ -27,7 +27,6 @@
 (with-eval-after-load 'org-indent
   (setopt org-indent-indentation-per-level 1))
 (add-hook 'org-mode-hook #'visual-line-mode)
-(add-hook 'org-mode-hook #'hl-line-mode)
 
 (global-set-key (kbd "C-c a") #'org-agenda)
 (global-set-key (kbd "C-c c") #'org-capture)
