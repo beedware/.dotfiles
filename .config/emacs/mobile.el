@@ -258,16 +258,13 @@
   (menu-bar-mode -1)
   (tool-bar-mode -1)
   (let ((keys (mobile-org-header-button
-               " Keys " (lambda (_) (frame-toggle-on-screen-keyboard nil nil))))
-        (arabic (mobile-org-header-button
-                 " Arabic " (lambda (_) (call-interactively #'toggle-input-method)))))
+               " Keys " (lambda (_) (frame-toggle-on-screen-keyboard nil nil)))))
     (setq-default header-line-format
                   (list keys
                         (mobile-org-header-button
                          " Org " (lambda (_) (mobile-org-find-file)))
                         (mobile-org-header-button " Agenda " #'mobile-org-touch-agenda)
-                        (mobile-org-header-button " Capture " #'mobile-org-touch-capture)
-                        arabic))
+                        (mobile-org-header-button " Capture " #'mobile-org-touch-capture)))
     (add-hook 'org-capture-mode-hook
               (lambda ()
                 (when (bound-and-true-p org-capture-mode)
@@ -276,8 +273,7 @@
                                     (mobile-org-header-button
                                      " Finish " (lambda (_) (org-capture-finalize)))
                                     (mobile-org-header-button
-                                     " Abort " (lambda (_) (org-capture-kill)))
-                                    arabic))))))
+                                     " Abort " (lambda (_) (org-capture-kill)))))))))
   (add-to-list 'display-buffer-alist
                '("\\`CAPTURE-" (display-buffer-same-window))))
 ;;; mobile.el ends here
