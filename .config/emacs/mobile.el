@@ -1,6 +1,8 @@
 ;;; mobile.el --- Org on native Android Emacs -*- lexical-binding: t; -*-
 
 ;; Install as ~/.emacs.d/init.el. The journal stays in shared storage.
+;; If an Org prompt traps you with the keyboard hidden, press Volume Down
+;; twice quickly to cancel it, then tap Keys in the header to reopen the keyboard.
 
 ;;; Journal and editing
 
