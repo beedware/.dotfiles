@@ -261,6 +261,8 @@
                " Keys " (lambda (_) (frame-toggle-on-screen-keyboard nil nil)))))
     (setq-default header-line-format
                   (list keys
+                        (mobile-org-header-button
+                         " Org " (lambda (_) (mobile-org-find-file)))
                         (mobile-org-header-button " Agenda " #'mobile-org-touch-agenda)
                         (mobile-org-header-button " Capture " #'mobile-org-touch-capture)))
     (add-hook 'org-capture-mode-hook
