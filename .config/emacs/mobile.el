@@ -59,7 +59,9 @@
 (setq-default indent-tabs-mode nil tab-width 4)
 (setq require-final-newline t
       default-input-method "arabic"
-      backup-by-copying t)
+      backup-by-copying t
+      backup-directory-alist
+      `(("." . ,(expand-file-name "backups/" user-emacs-directory))))
 
 ;;; Agenda and refile
 
