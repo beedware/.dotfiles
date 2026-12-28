@@ -8,12 +8,17 @@
   (expand-file-name file conf/journal-directory))
 
 (defun conf/org-find-file ()
-  "Find an Org file by name in `org-directory' or its subdirectories."
+  "Find an Org file under `org-directory', skipping dotfiles and dot directories."
   (interactive)
   (require 'org)
   (unless (file-directory-p org-directory)
     (user-error "Org directory not found: %s" org-directory))
-  (let ((files (directory-files-recursively org-directory "\\.org\\'")))
+  (let ((files
+         (directory-files-recursively
+          org-directory "\\`[^.][^/]*\\.org\\'" nil
+          (lambda (directory)
+            (not (string-prefix-p "." (file-name-nondirectory
+                                       (directory-file-name directory))))))))
     (unless files
       (user-error "No Org files found in %s" org-directory))
     (let* ((names (mapcar (lambda (file) (file-relative-name file org-directory))
