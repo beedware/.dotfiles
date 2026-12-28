@@ -67,34 +67,6 @@
       backup-directory-alist
       `(("." . ,(expand-file-name "backups/" user-emacs-directory))))
 
-(defvar-local mobile-org--saved-paragraph-direction nil
-  "Local binding and value of `bidi-paragraph-direction' before Arabic input.")
-
-(defun mobile-org--enable-arabic-direction ()
-  "Display the current buffer right-to-left when Arabic input is active."
-  (when (equal current-input-method "arabic")
-    (setq mobile-org--saved-paragraph-direction
-          (cons (local-variable-p 'bidi-paragraph-direction) bidi-paragraph-direction))
-    (setq-local bidi-paragraph-direction 'right-to-left)))
-
-(defun mobile-org--restore-paragraph-direction ()
-  "Restore the buffer's paragraph direction after leaving Arabic input."
-  (when mobile-org--saved-paragraph-direction
-    (if (car mobile-org--saved-paragraph-direction)
-        (setq-local bidi-paragraph-direction (cdr mobile-org--saved-paragraph-direction))
-      (kill-local-variable 'bidi-paragraph-direction))
-    (setq mobile-org--saved-paragraph-direction nil)))
-
-(add-hook 'input-method-activate-hook #'mobile-org--enable-arabic-direction)
-(add-hook 'input-method-deactivate-hook #'mobile-org--restore-paragraph-direction)
-
-(defun mobile-org-toggle-arabic ()
-  "Toggle Arabic input in the current buffer."
-  (interactive)
-  (if (equal current-input-method "arabic")
-      (deactivate-input-method)
-    (activate-input-method "arabic")))
-
 ;;; Agenda and refile
 
 (setq org-agenda-files '("inbox.org" "kings.org" "hijri.org" "sched.org")
@@ -288,7 +260,7 @@
   (let ((keys (mobile-org-header-button
                " Keys " (lambda (_) (frame-toggle-on-screen-keyboard nil nil))))
         (arabic (mobile-org-header-button
-                 " Arabic " (lambda (_) (mobile-org-toggle-arabic)))))
+                 " Arabic " (lambda (_) (call-interactively #'toggle-input-method)))))
     (setq-default header-line-format
                   (list keys
                         (mobile-org-header-button
