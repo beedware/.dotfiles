@@ -40,7 +40,7 @@
   :bind (("C-c a" . org-agenda)
          ("C-c c" . org-capture)
          ("C-c l" . org-store-link)
-         ("C-c o f" . conf/org-find-file))
+         ("C-c o" . conf/org-find-file))
   :config
   (setq org-ellipsis "..."
         org-startup-folded 'content
