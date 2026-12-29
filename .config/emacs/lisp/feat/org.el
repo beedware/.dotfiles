@@ -76,7 +76,7 @@
            :empty-lines-before 0)
           ("i" "Inbox" entry
            (file ,(conf/journal-file "folio.org"))
-           "* %<%Y%m%d/%H%M%S> - %? :inbox:"
+           "* %<%Y%m%d/%H%M%S> %^{Title} :inbox:\n\n%?"
            :prepend t
            :empty-lines-before 0)
           ("m" "Mark" entry
