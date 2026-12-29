@@ -40,8 +40,29 @@ REPO_CLEAN_PATTERNS: Sequence[tuple[str, str]] = (
 )
 CTRL_A = 1
 CTRL_B = 2
+CTRL_C = 3
+CTRL_D = 4
 CTRL_E = 5
 CTRL_F = 6
+CTRL_G = 7
+CTRL_H = 8
+CTRL_K = 11
+CTRL_U = 21
+CTRL_W = 23
+CTRL_Y = 25
+ESC = 27
+BACKSPACE_KEYS = (curses.KEY_BACKSPACE, 127, CTRL_H)
+LINE_TERMINAL_KEYS = {
+    b"[D": curses.KEY_LEFT,
+    b"OD": curses.KEY_LEFT,
+    b"[C": curses.KEY_RIGHT,
+    b"OC": curses.KEY_RIGHT,
+    b"[H": curses.KEY_HOME,
+    b"OH": curses.KEY_HOME,
+    b"[F": curses.KEY_END,
+    b"OF": curses.KEY_END,
+    b"[3~": curses.KEY_DC,
+}
 BARE_GIT_PREFIX = "bare="
 
 
@@ -52,8 +73,8 @@ def get_theme_mode() -> str:
         return "dark"
 
 
-def is_esc(ch: int) -> bool:
-    return ch in (27, curses.KEY_EXIT)
+def is_cancel_key(ch: int) -> bool:
+    return ch in (ESC, curses.KEY_EXIT, CTRL_G)
 
 
 def move_left(pos: int) -> int:
@@ -65,17 +86,17 @@ def move_right(pos: int, buf_len: int) -> int:
 
 
 def move_word_left(buf: list[str], pos: int) -> int:
-    while pos > 0 and buf[pos - 1].isspace():
+    while pos > 0 and not buf[pos - 1].isalnum():
         pos -= 1
-    while pos > 0 and not buf[pos - 1].isspace():
+    while pos > 0 and buf[pos - 1].isalnum():
         pos -= 1
     return pos
 
 
 def move_word_right(buf: list[str], pos: int) -> int:
-    while pos < len(buf) and not buf[pos].isspace():
+    while pos < len(buf) and not buf[pos].isalnum():
         pos += 1
-    while pos < len(buf) and buf[pos].isspace():
+    while pos < len(buf) and buf[pos].isalnum():
         pos += 1
     return pos
 
@@ -93,12 +114,6 @@ def delete(buf: list[str], pos: int) -> int:
     return pos
 
 
-def delete_word_left(buf: list[str], pos: int) -> int:
-    start = move_word_left(buf, pos)
-    del buf[start:pos]
-    return start
-
-
 def insert_char(buf: list[str], pos: int, ch: int) -> int:
     if 32 <= ch <= 126:
         buf.insert(pos, chr(ch))
@@ -106,15 +121,96 @@ def insert_char(buf: list[str], pos: int, ch: int) -> int:
     return pos
 
 
+@dataclass
+class LineEditor:
+    buf: list[str]
+    pos: int
+    killed_text: str = ""
+    last_was_kill: bool = False
+    view_start: int = 0
+
+    def visible_line(self, prompt: str, columns: int) -> tuple[str, int]:
+        # Leave the last terminal column empty so the prompt never wraps.
+        prompt = prompt[:columns - 1]
+        space = columns - 1 - len(prompt)
+        if space == 0:
+            return prompt, len(prompt)
+
+        cursor_end = min(self.pos + 1, len(self.buf))
+        self.view_start = min(self.view_start, self.pos, max(0, len(self.buf) - space))
+        self.view_start = max(self.view_start, cursor_end - space)
+        visible = "".join(self.buf[self.view_start:self.view_start + space])
+        return prompt + visible, len(prompt) + self.pos - self.view_start
+
+    def kill_to(self, end: int) -> None:
+        start, stop = sorted((self.pos, end))
+        if start == stop:
+            return
+
+        text = "".join(self.buf[start:stop])
+        if not self.last_was_kill:
+            self.killed_text = text
+        elif end < self.pos:
+            self.killed_text = text + self.killed_text
+        else:
+            self.killed_text += text
+
+        del self.buf[start:stop]
+        self.pos = start
+        self.last_was_kill = True
+
+    def edit(self, ch: int, meta: bool = False) -> None:
+        if meta:
+            if ch in (ord("d"), ord("D")):
+                self.kill_to(move_word_right(self.buf, self.pos))
+            elif ch in (ord("k"), ord("K")):
+                self.kill_to(len(self.buf))
+            elif ch in BACKSPACE_KEYS:
+                self.kill_to(move_word_left(self.buf, self.pos))
+            else:
+                self.last_was_kill = False
+                if ch in (ord("b"), ord("B")):
+                    self.pos = move_word_left(self.buf, self.pos)
+                elif ch in (ord("f"), ord("F")):
+                    self.pos = move_word_right(self.buf, self.pos)
+            return
+
+        if ch == CTRL_K:
+            self.kill_to(len(self.buf))
+        elif ch == CTRL_U:
+            self.kill_to(0)
+        elif ch == CTRL_W:
+            self.kill_to(move_word_left(self.buf, self.pos))
+        else:
+            self.last_was_kill = False
+            if ch in (curses.KEY_LEFT, CTRL_B):
+                self.pos = move_left(self.pos)
+            elif ch in (curses.KEY_RIGHT, CTRL_F):
+                self.pos = move_right(self.pos, len(self.buf))
+            elif ch in (curses.KEY_HOME, CTRL_A):
+                self.pos = 0
+            elif ch in (curses.KEY_END, CTRL_E):
+                self.pos = len(self.buf)
+            elif ch in BACKSPACE_KEYS:
+                self.pos = backspace(self.buf, self.pos)
+            elif ch in (curses.KEY_DC, CTRL_D):
+                self.pos = delete(self.buf, self.pos)
+            elif ch == CTRL_Y:
+                self.buf[self.pos:self.pos] = self.killed_text
+                self.pos += len(self.killed_text)
+            else:
+                self.pos = insert_char(self.buf, self.pos, ch)
+
+
 def render_line(
     stdscr,
     prompt: str,
-    buf: list[str],
-    pos: int,
+    editor: LineEditor,
     error_message: str = "",
     bordered: bool = False,
 ) -> None:
     height, width = stdscr.getmaxyx()
+    visible, cursor = editor.visible_line(prompt, width)
 
     row = 1 if bordered else 0
     error_row = 2 if bordered else 1
@@ -131,7 +227,7 @@ def render_line(
     stdscr.clrtoeol()
 
     try:
-        stdscr.addstr(row, 0, f"{prompt}{''.join(buf)}")
+        stdscr.addstr(row, 0, visible)
     except curses.error:
         pass
 
@@ -144,40 +240,8 @@ def render_line(
             except curses.error:
                 pass
 
-    stdscr.move(row, len(prompt) + pos)
+    stdscr.move(row, cursor)
     stdscr.refresh()
-
-
-def handle_key(
-    ch: int,
-    buf: list[str],
-    pos: int,
-) -> tuple[list[str], int, bool]:
-    if is_esc(ch):
-        return buf, pos, True
-
-    if ch in (10, 13):
-        return buf, pos, True
-
-    if ch in (curses.KEY_LEFT, CTRL_B):
-        return buf, move_left(pos), False
-
-    if ch in (curses.KEY_RIGHT, CTRL_F):
-        return buf, move_right(pos, len(buf)), False
-
-    if ch == CTRL_A:
-        return buf, 0, False
-
-    if ch == CTRL_E:
-        return buf, len(buf), False
-
-    if ch in (curses.KEY_BACKSPACE, 127):
-        return buf, backspace(buf, pos), False
-
-    if ch == curses.KEY_DC:
-        return buf, delete(buf, pos), False
-
-    return buf, insert_char(buf, pos, ch), False
 
 
 def curses_loop(
@@ -204,35 +268,26 @@ def curses_loop(
     stdscr.bkgd(" ", style)
     stdscr.attrset(style)
 
-    buf: list[str] = list(initial_value)
-    pos = len(buf)
-    render_line(stdscr, prompt, buf, pos, error_message, bordered)
+    editor = LineEditor(list(initial_value), len(initial_value))
+    render_line(stdscr, prompt, editor, error_message, bordered)
 
     while True:
         ch = stdscr.getch()
-
-        if ch == 27:
+        meta = ch == ESC
+        if meta:
             stdscr.nodelay(True)
-            next_ch = stdscr.getch()
+            ch = stdscr.getch()
             stdscr.nodelay(False)
-
-            if next_ch in (ord("b"), ord("B")):
-                buf, pos, done = buf, move_word_left(buf, pos), False
-            elif next_ch in (ord("f"), ord("F")):
-                buf, pos, done = buf, move_word_right(buf, pos), False
-            elif next_ch in (curses.KEY_BACKSPACE, 127, 8):
-                buf, pos, done = buf, delete_word_left(buf, pos), False
-            else:
-                buf, pos, done = buf, pos, True
-        else:
-            buf, pos, done = handle_key(ch, buf, pos)
-
-        render_line(stdscr, prompt, buf, pos, error_message, bordered)
-
-        if done:
-            if is_esc(ch):
+            if ch == -1:
                 return CONFIG.exit_signal
-            return "".join(buf)
+
+        if is_cancel_key(ch):
+            return CONFIG.exit_signal
+        if not meta and ch in (10, 13):
+            return "".join(editor.buf)
+
+        editor.edit(ch, meta)
+        render_line(stdscr, prompt, editor, error_message, bordered)
 
 
 def curses_input(
@@ -252,101 +307,64 @@ def line_input(
     if error_message:
         print(error_message)
 
-    buf: list[str] = list(initial_value)
-    pos = len(buf)
+    editor = LineEditor(list(initial_value), len(initial_value))
     stdin_fd = sys.stdin.fileno()
     old_settings = termios.tcgetattr(stdin_fd)
 
     def redraw() -> None:
-        sys.stdout.write(f"\r\x1b[K{prompt}{''.join(buf)}")
-        sys.stdout.write(f"\r\x1b[{len(prompt) + pos}C")
+        width = os.get_terminal_size(stdin_fd).columns or 80
+        visible, cursor = editor.visible_line(prompt, width)
+        sys.stdout.write(f"\r\x1b[K{visible}\r")
+        if cursor:
+            sys.stdout.write(f"\x1b[{cursor}C")
         sys.stdout.flush()
 
-    def read_char() -> str:
-        return os.read(stdin_fd, 1).decode(errors="ignore")
-
-    def read_next(timeout: float = 0.5) -> str | None:
+    def read_next(timeout: float) -> bytes:
         ready, _, _ = select.select([stdin_fd], [], [], timeout)
-        if not ready:
-            return None
-        return read_char()
+        return os.read(stdin_fd, 1) if ready else b""
 
-    def read_escape_sequence() -> str | None:
-        first = read_next()
-        if first is None:
-            return None
+    def read_key() -> tuple[int, bool]:
+        char = os.read(stdin_fd, 1)
+        if char != b"\x1b":
+            return (char[0] if char else ESC), False
 
-        seq = first
-        while len(seq) < 4:
+        seq = read_next(0.5)
+        if not seq:
+            return ESC, False
+        if seq not in (b"[", b"O"):
+            return seq[0], True
+
+        while True:
             char = read_next(0.02)
-            if char is None:
-                break
+            if not char:
+                return -1, False
+            if char[0] in (CTRL_C, CTRL_G):
+                return char[0], False
             seq += char
-        return seq
+            if b"@" <= char <= b"~":
+                return LINE_TERMINAL_KEYS.get(seq, -1), False
 
     try:
         tty.setraw(stdin_fd)
         redraw()
 
         while True:
-            ch = read_char()
+            ch, meta = read_key()
+            if is_cancel_key(ch) or ch == CTRL_C or (ch == CTRL_D and not meta and not editor.buf):
+                value = CONFIG.exit_signal
+                break
+            if not meta and ch in (10, 13):
+                value = "".join(editor.buf)
+                break
 
-            if ch in ("\r", "\n"):
-                sys.stdout.write("\r\n")
-                sys.stdout.flush()
-                return "".join(buf)
-
-            if ch == "\x03":
-                sys.stdout.write("\r\n")
-                sys.stdout.flush()
-                return CONFIG.exit_signal
-
-            if ch == "\x04" and not buf:
-                sys.stdout.write("\r\n")
-                sys.stdout.flush()
-                return CONFIG.exit_signal
-
-            if ch == "\x1b":
-                seq = read_escape_sequence()
-                if seq is None:
-                    sys.stdout.write("\r\n")
-                    sys.stdout.flush()
-                    return CONFIG.exit_signal
-
-                if seq in ("[D", "OD"):
-                    pos = move_left(pos)
-                elif seq in ("[C", "OC"):
-                    pos = move_right(pos, len(buf))
-                elif seq in ("[H", "OH"):
-                    pos = 0
-                elif seq in ("[F", "OF"):
-                    pos = len(buf)
-                elif seq == "[3~":
-                    pos = delete(buf, pos)
-                elif seq in ("b", "B"):
-                    pos = move_word_left(buf, pos)
-                elif seq in ("f", "F"):
-                    pos = move_word_right(buf, pos)
-                elif seq in ("\x7f", "\b"):
-                    pos = delete_word_left(buf, pos)
-
+            editor.edit(ch, meta)
+            if not select.select([stdin_fd], [], [], 0)[0]:
                 redraw()
-                continue
 
-            if ch in ("\x7f", "\b"):
-                pos = backspace(buf, pos)
-            elif ch == chr(CTRL_A):
-                pos = 0
-            elif ch == chr(CTRL_E):
-                pos = len(buf)
-            elif ch == chr(CTRL_B):
-                pos = move_left(pos)
-            elif ch == chr(CTRL_F):
-                pos = move_right(pos, len(buf))
-            else:
-                pos = insert_char(buf, pos, ord(ch))
-
-            redraw()
+        redraw()
+        sys.stdout.write("\r\n")
+        sys.stdout.flush()
+        return value
     finally:
         termios.tcsetattr(stdin_fd, termios.TCSADRAIN, old_settings)
 
