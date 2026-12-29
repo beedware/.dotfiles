@@ -64,7 +64,7 @@
 
   (setq org-agenda-files
         (mapcar #'conf/journal-file
-                '("inbox.org" "kings.org" "hijri.org" "sched.org")))
+                '("folio.org" "kings.org" "hijri.org" "sched.org")))
 
   (setq org-default-notes-file (conf/journal-file "folio.org"))
 
@@ -75,7 +75,7 @@
            :prepend t
            :empty-lines-before 0)
           ("i" "Inbox" entry
-           (file ,(conf/journal-file "inbox.org"))
+           (file ,(conf/journal-file "folio.org"))
            "* %<%Y%m%d/%H%M%S> - %? :inbox:"
            :prepend t
            :empty-lines-before 0)
@@ -106,7 +106,7 @@
            :empty-lines-before 0)))
 
   (setq org-refile-targets `((,(mapcar #'conf/journal-file
-                                     '("inbox.org" "sched.org" "trail.org"))
+                                     '("folio.org" "sched.org" "trail.org"))
                               :maxlevel . 2))
         org-refile-use-outline-path 'file
         org-reverse-note-order t

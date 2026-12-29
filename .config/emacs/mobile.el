@@ -69,7 +69,7 @@
 
 ;;; Agenda and refile
 
-(setq org-agenda-files '("inbox.org" "kings.org" "hijri.org" "sched.org")
+(setq org-agenda-files '("folio.org" "kings.org" "hijri.org" "sched.org")
       org-agenda-inhibit-startup t
       org-deadline-warning-days 0)
 
@@ -114,7 +114,7 @@
 (with-eval-after-load 'org-refile
   (setopt org-refile-targets
           `((,(mapcar (lambda (name) (expand-file-name name org-directory))
-                      '("inbox.org" "sched.org" "trail.org"))
+                      '("folio.org" "sched.org" "trail.org"))
              :maxlevel . 2))
           org-refile-use-outline-path 'file
           org-outline-path-complete-in-steps nil))
@@ -156,7 +156,7 @@
           '(("f" "Folio" entry (file (lambda () (mobile-org-capture-file "folio.org")))
              "* %<%Y%m%d/%H%M%S> - %?"
              :prepend t :empty-lines-before 0)
-            ("i" "Inbox" entry (file (lambda () (mobile-org-capture-file "inbox.org")))
+            ("i" "Inbox" entry (file (lambda () (mobile-org-capture-file "folio.org")))
              "* %<%Y%m%d/%H%M%S> - %? :inbox:"
              :prepend t :empty-lines-before 0)
             ("m" "Mark" entry (file (lambda () (mobile-org-capture-file "marks.org")))
