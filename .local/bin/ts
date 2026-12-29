@@ -7,6 +7,7 @@ import curses
 import os
 import re
 import select
+import signal
 import subprocess
 import sys
 import termios
@@ -469,6 +470,25 @@ def handle_tmp(value: str) -> None:
     ensure_session(normalize_session_name(value), tmp_dir)
 
 
+def clone_repo(url: str, directory: Path, bare: bool = False) -> None:
+    cmd = ["git", "clone"]
+    if bare:
+        cmd.append("--bare")
+
+    interrupt_status = 128 + signal.SIGINT
+    try:
+        run([*cmd, url, str(directory)])
+        return
+    except KeyboardInterrupt:
+        pass
+    except subprocess.CalledProcessError as error:
+        if error.returncode not in (-signal.SIGINT, interrupt_status):
+            raise
+
+    print("\nGit clone cancelled.", file=sys.stderr)
+    sys.exit(interrupt_status)
+
+
 def handle_git_url(value: str, bare: bool = False) -> None:
     clean = clean_repo_path(value)
     repo_dir = CONFIG.src_dir / clean
@@ -477,10 +497,10 @@ def handle_git_url(value: str, bare: bool = False) -> None:
         bare_git_dir = repo_dir / ".git"
         if not bare_git_dir.is_dir():
             repo_dir.mkdir(parents=True, exist_ok=True)
-            run(["git", "clone", "--bare", value, str(bare_git_dir)])
+            clone_repo(value, bare_git_dir, bare=True)
     elif not (repo_dir / ".git").is_dir():
         repo_dir.parent.mkdir(parents=True, exist_ok=True)
-        run(["git", "clone", value, str(repo_dir)])
+        clone_repo(value, repo_dir)
 
     ensure_session(normalize_session_name(clean), repo_dir)
 
