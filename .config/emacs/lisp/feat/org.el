@@ -76,7 +76,7 @@
            :empty-lines-before 0)
           ("i" "Inbox" entry
            (file ,(conf/journal-file "inbox.org"))
-           "* %?"
+           "* %<%Y%m%d/%H%M%S> - %? :inbox:"
            :prepend t
            :empty-lines-before 0)
           ("m" "Mark" entry

@@ -157,7 +157,7 @@
              "* %<%Y%m%d/%H%M%S> - %?"
              :prepend t :empty-lines-before 0)
             ("i" "Inbox" entry (file (lambda () (mobile-org-capture-file "inbox.org")))
-             "* %?"
+             "* %<%Y%m%d/%H%M%S> - %? :inbox:"
              :prepend t :empty-lines-before 0)
             ("m" "Mark" entry (file (lambda () (mobile-org-capture-file "marks.org")))
              "* %^{Title} %^g\n:PROPERTIES:\n:REPLACE: %^{REPLACE}\n:END:\n\n%?"
